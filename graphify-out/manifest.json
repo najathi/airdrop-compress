@@ -1,0 +1,494 @@
+{
+  ".github/ISSUE_TEMPLATE/bug_report.yml": {
+    "mtime": 1792404651.3910313,
+    "seen": 1794123056.036757,
+    "ast_hash": "82d1acfc65b3921e5f064c58bc42ac4f",
+    "semantic_hash": "82d1acfc65b3921e5f064c58bc42ac4f"
+  },
+  ".github/ISSUE_TEMPLATE/config.yml": {
+    "mtime": 1792404651.3914876,
+    "seen": 1794123056.036761,
+    "ast_hash": "00fc9e16c8129b3e004491944340be2b",
+    "semantic_hash": "00fc9e16c8129b3e004491944340be2b"
+  },
+  ".github/ISSUE_TEMPLATE/feature_request.yml": {
+    "mtime": 1792404651.3918247,
+    "seen": 1794123056.036763,
+    "ast_hash": "1154c76c23b8a809fa81bfb5b8d55e7b",
+    "semantic_hash": "1154c76c23b8a809fa81bfb5b8d55e7b"
+  },
+  ".github/dependabot.yml": {
+    "mtime": 1792404651.392103,
+    "seen": 1794123056.036764,
+    "ast_hash": "8dc074d4bc35bb20215e1257c00ee222",
+    "semantic_hash": "8dc074d4bc35bb20215e1257c00ee222"
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1792404651.3927448,
+    "seen": 1794123056.0367649,
+    "ast_hash": "8414ece102647448e4504282e9bfbb2d",
+    "semantic_hash": "8414ece102647448e4504282e9bfbb2d"
+  },
+  ".github/workflows/pages.yml": {
+    "mtime": 1792404651.3930833,
+    "seen": 1794123056.036766,
+    "ast_hash": "3e07123b66c17a3d896117c847cf66bd",
+    "semantic_hash": "3e07123b66c17a3d896117c847cf66bd"
+  },
+  "airdrop-compress": {
+    "mtime": 1792396031.485378,
+    "seen": 1794123056.036767,
+    "ast_hash": "2ff9cc83cadaf6877bbd328569a30ab6",
+    "semantic_hash": "2ff9cc83cadaf6877bbd328569a30ab6"
+  },
+  "airdrop_compress/__init__.py": {
+    "mtime": 1792406047.866963,
+    "seen": 1794123056.036768,
+    "ast_hash": "59c4aaac215d1563d80556dbafa74cd4",
+    "semantic_hash": "59c4aaac215d1563d80556dbafa74cd4"
+  },
+  "airdrop_compress/__main__.py": {
+    "mtime": 1792404651.396439,
+    "seen": 1794123056.036769,
+    "ast_hash": "b1fea4d0867a7d15daa497f6e9a92e6f",
+    "semantic_hash": "b1fea4d0867a7d15daa497f6e9a92e6f"
+  },
+  "airdrop_compress/activity.py": {
+    "mtime": 1792396031.486622,
+    "seen": 1794123056.03677,
+    "ast_hash": "b8ca5fae32264891a90c0167f44e2c60",
+    "semantic_hash": "b8ca5fae32264891a90c0167f44e2c60"
+  },
+  "airdrop_compress/engine.py": {
+    "mtime": 1792406047.8675995,
+    "seen": 1794123056.03677,
+    "ast_hash": "94345451259a0f3dad9abdd3e76d6e8c",
+    "semantic_hash": "94345451259a0f3dad9abdd3e76d6e8c"
+  },
+  "airdrop_compress/macos.py": {
+    "mtime": 1792404651.4007084,
+    "seen": 1794123056.036771,
+    "ast_hash": "90bbdfe5ba3d038fb8cbaad5e52f68a9",
+    "semantic_hash": "90bbdfe5ba3d038fb8cbaad5e52f68a9"
+  },
+  "airdrop_compress/paths.py": {
+    "mtime": 1792404651.401516,
+    "seen": 1794123056.036772,
+    "ast_hash": "609b8d64cdfdfa2ca75bcd78e8ff8cc7",
+    "semantic_hash": "609b8d64cdfdfa2ca75bcd78e8ff8cc7"
+  },
+  "airdrop_compress/plugins/__init__.py": {
+    "mtime": 1792396031.488111,
+    "seen": 1794123056.0367732,
+    "ast_hash": "b4626e0650c6a127a458717fe6316208",
+    "semantic_hash": "b4626e0650c6a127a458717fe6316208"
+  },
+  "airdrop_compress/plugins/api.py": {
+    "mtime": 1792396031.48832,
+    "seen": 1794123056.036774,
+    "ast_hash": "a3f865f97b66840bae3bb1eb2b4d558c",
+    "semantic_hash": "a3f865f97b66840bae3bb1eb2b4d558c"
+  },
+  "airdrop_compress/plugins/host.py": {
+    "mtime": 1792396031.4885309,
+    "seen": 1794123056.0367749,
+    "ast_hash": "24ef09a64bd025af686f9a6d0d6a8fdc",
+    "semantic_hash": "24ef09a64bd025af686f9a6d0d6a8fdc"
+  },
+  "airdrop_compress/plugins/manager.py": {
+    "mtime": 1792404651.402145,
+    "seen": 1794123056.0367749,
+    "ast_hash": "a5b848ec18793ed2b0d1791dde1280b7",
+    "semantic_hash": "a5b848ec18793ed2b0d1791dde1280b7"
+  },
+  "airdrop_compress/processors/__init__.py": {
+    "mtime": 1792396031.489018,
+    "seen": 1794123056.0367758,
+    "ast_hash": "1bbb909a81efb126cdd645b8e04d274b",
+    "semantic_hash": "1bbb909a81efb126cdd645b8e04d274b"
+  },
+  "airdrop_compress/processors/base.py": {
+    "mtime": 1792396031.4892309,
+    "seen": 1794123056.036777,
+    "ast_hash": "1c17e7aaf634cd9b5ff859476f461a1a",
+    "semantic_hash": "1c17e7aaf634cd9b5ff859476f461a1a"
+  },
+  "airdrop_compress/processors/document_worker.py": {
+    "mtime": 1792404651.40268,
+    "seen": 1794123056.036778,
+    "ast_hash": "0ce3db17970f737f8589a7a154d09ca6",
+    "semantic_hash": "0ce3db17970f737f8589a7a154d09ca6"
+  },
+  "airdrop_compress/processors/documents.py": {
+    "mtime": 1792404651.4032977,
+    "seen": 1794123056.036779,
+    "ast_hash": "c693db3295d72eb3734841b712e24e54",
+    "semantic_hash": "c693db3295d72eb3734841b712e24e54"
+  },
+  "airdrop_compress/processors/images.py": {
+    "mtime": 1792396031.4897723,
+    "seen": 1794123056.03678,
+    "ast_hash": "cdce6567daaad73befc257cef188a850",
+    "semantic_hash": "cdce6567daaad73befc257cef188a850"
+  },
+  "airdrop_compress/sandbox.py": {
+    "mtime": 1792404651.4036975,
+    "seen": 1794123056.036781,
+    "ast_hash": "73fd5a923e97712cfa4b227f21ff0140",
+    "semantic_hash": "73fd5a923e97712cfa4b227f21ff0140"
+  },
+  "airdrop_compress/settings.py": {
+    "mtime": 1792396031.4900248,
+    "seen": 1794123056.036781,
+    "ast_hash": "cb153c245dc89be2c9dfb1b605225b97",
+    "semantic_hash": "cb153c245dc89be2c9dfb1b605225b97"
+  },
+  "airdrop_compress/store.py": {
+    "mtime": 1792396031.4902334,
+    "seen": 1794123056.036782,
+    "ast_hash": "08f9950ca7823285948e9348bf915d32",
+    "semantic_hash": "08f9950ca7823285948e9348bf915d32"
+  },
+  "airdrop_compress/ui/api.py": {
+    "mtime": 1792404651.4049933,
+    "seen": 1794123056.0367832,
+    "ast_hash": "d0045f58cdd14ed5aa046c9714f0ca96",
+    "semantic_hash": "d0045f58cdd14ed5aa046c9714f0ca96"
+  },
+  "airdrop_compress/ui/app.py": {
+    "mtime": 1792406047.8680015,
+    "seen": 1794123056.0367842,
+    "ast_hash": "2d6643734cc80f0769bd74da3f4f6540",
+    "semantic_hash": "2d6643734cc80f0769bd74da3f4f6540"
+  },
+  "airdrop_compress/ui/menubar.py": {
+    "mtime": 1792406047.8683536,
+    "seen": 1794123056.036785,
+    "ast_hash": "a50fa0e960ac79939f8e3b10cec5d3df",
+    "semantic_hash": "a50fa0e960ac79939f8e3b10cec5d3df"
+  },
+  "airdrop_compress/ui/web/app.js": {
+    "mtime": 1792404651.4057825,
+    "seen": 1794123056.036785,
+    "ast_hash": "ae556bfde76b159f32df3937d9704049",
+    "semantic_hash": "ae556bfde76b159f32df3937d9704049"
+  },
+  "examples/plugins/svg-minify/plugin.json": {
+    "mtime": 1792396031.4971585,
+    "seen": 1794123056.0367858,
+    "ast_hash": "74df25e46a60b441497d7fe4d5941ab0",
+    "semantic_hash": "74df25e46a60b441497d7fe4d5941ab0"
+  },
+  "examples/plugins/svg-minify/plugin.py": {
+    "mtime": 1792396031.4973676,
+    "seen": 1794123056.036787,
+    "ast_hash": "a2bf4111eecb350bc0792d70d431c8e0",
+    "semantic_hash": "a2bf4111eecb350bc0792d70d431c8e0"
+  },
+  "packaging/build.sh": {
+    "mtime": 1792404651.4131413,
+    "seen": 1794123056.036788,
+    "ast_hash": "4bee9bdfa2204b860e0b106bdd88f5d9",
+    "semantic_hash": "4bee9bdfa2204b860e0b106bdd88f5d9"
+  },
+  "packaging/dmg_settings.py": {
+    "mtime": 1792397445.8691974,
+    "seen": 1794123056.036789,
+    "ast_hash": "dfae3953b6cf55607940d0f6cde4ecf4",
+    "semantic_hash": "dfae3953b6cf55607940d0f6cde4ecf4"
+  },
+  "packaging/launcher.py": {
+    "mtime": 1792396031.498249,
+    "seen": 1794123056.0367901,
+    "ast_hash": "61ec8147d26357c80e4df7a3a2965808",
+    "semantic_hash": "61ec8147d26357c80e4df7a3a2965808"
+  },
+  "packaging/make_dmg_background.py": {
+    "mtime": 1792397445.8696098,
+    "seen": 1794123056.0367901,
+    "ast_hash": "ad31833714a4e524bc3600739b008295",
+    "semantic_hash": "ad31833714a4e524bc3600739b008295"
+  },
+  "site/assets/site.js": {
+    "mtime": 1792404651.4278517,
+    "seen": 1794123056.036791,
+    "ast_hash": "1235e345ce9a990842d31ff8a46c0e8b",
+    "semantic_hash": "1235e345ce9a990842d31ff8a46c0e8b"
+  },
+  "site/build.py": {
+    "mtime": 1792404651.4283462,
+    "seen": 1794123056.036792,
+    "ast_hash": "cd831c05aa5fe299d5d9e734bd34e72d",
+    "semantic_hash": "cd831c05aa5fe299d5d9e734bd34e72d"
+  },
+  "site/tools/check_links.py": {
+    "mtime": 1792406047.8693101,
+    "seen": 1794123056.036793,
+    "ast_hash": "9fe91f97d736ca8391d3a6db97585cb8",
+    "semantic_hash": "9fe91f97d736ca8391d3a6db97585cb8"
+  },
+  "site/tools/screenshots.py": {
+    "mtime": 1792404651.4301717,
+    "seen": 1794123056.036793,
+    "ast_hash": "8edad3c5609ebf2c8018ab9801361b8e",
+    "semantic_hash": "8edad3c5609ebf2c8018ab9801361b8e"
+  },
+  "tests/conftest.py": {
+    "mtime": 1792396031.4991493,
+    "seen": 1794123056.0367942,
+    "ast_hash": "8e251b76ac9a1916bb0fe80893a6cd6f",
+    "semantic_hash": "8e251b76ac9a1916bb0fe80893a6cd6f"
+  },
+  "tests/test_cli.py": {
+    "mtime": 1792396031.4993942,
+    "seen": 1794123056.036795,
+    "ast_hash": "b18cbb45a8859375f49b9dabbdfde51d",
+    "semantic_hash": "b18cbb45a8859375f49b9dabbdfde51d"
+  },
+  "tests/test_documents.py": {
+    "mtime": 1792404651.4306602,
+    "seen": 1794123056.0367959,
+    "ast_hash": "c26a4b387b60637448bda2de5908aa52",
+    "semantic_hash": "c26a4b387b60637448bda2de5908aa52"
+  },
+  "tests/test_engine.py": {
+    "mtime": 1792404651.4313476,
+    "seen": 1794123056.036797,
+    "ast_hash": "4c60c6b4323d19a0490cfb85bf23a169",
+    "semantic_hash": "4c60c6b4323d19a0490cfb85bf23a169"
+  },
+  "tests/test_images.py": {
+    "mtime": 1792396031.5001326,
+    "seen": 1794123056.036798,
+    "ast_hash": "7bf19345ef89924d825150ef838e866e",
+    "semantic_hash": "7bf19345ef89924d825150ef838e866e"
+  },
+  "tests/test_plugins.py": {
+    "mtime": 1792404651.4322572,
+    "seen": 1794123056.036799,
+    "ast_hash": "d365fe30b5dbe38e669ffd477dc7e23f",
+    "semantic_hash": "d365fe30b5dbe38e669ffd477dc7e23f"
+  },
+  "tests/test_settings.py": {
+    "mtime": 1792396031.5008845,
+    "seen": 1794123056.036799,
+    "ast_hash": "f8cfa3f37e18668cd8651c14066c57a4",
+    "semantic_hash": "f8cfa3f37e18668cd8651c14066c57a4"
+  },
+  "tests/test_ui_api.py": {
+    "mtime": 1792404651.4327579,
+    "seen": 1794123056.0368,
+    "ast_hash": "01f20acfb9a33029e6a190f6af68c23e",
+    "semantic_hash": "01f20acfb9a33029e6a190f6af68c23e"
+  },
+  ".github/pull_request_template.md": {
+    "mtime": 1792404651.392355,
+    "seen": 1794123056.036801,
+    "ast_hash": "0525ecd5f61ba9780c9726c606857855",
+    "semantic_hash": "0525ecd5f61ba9780c9726c606857855"
+  },
+  "CHANGELOG.md": {
+    "mtime": 1792406047.865978,
+    "seen": 1794123056.036802,
+    "ast_hash": "7ec34c85d4081ff994375d0332b8d9f3",
+    "semantic_hash": "7ec34c85d4081ff994375d0332b8d9f3"
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1792404651.3943686,
+    "seen": 1794123056.036803,
+    "ast_hash": "4b16e7d8f12aa5c1363f36d42f198022",
+    "semantic_hash": "4b16e7d8f12aa5c1363f36d42f198022"
+  },
+  "README.md": {
+    "mtime": 1792404651.3948371,
+    "seen": 1794123056.036803,
+    "ast_hash": "b06ee0b13130c6f3aeba9ea2447a0072",
+    "semantic_hash": "b06ee0b13130c6f3aeba9ea2447a0072"
+  },
+  "SECURITY.md": {
+    "mtime": 1792406047.8665318,
+    "seen": 1794123056.0368042,
+    "ast_hash": "ce886da5b34572e0c8f2afd624591263",
+    "semantic_hash": "ce886da5b34572e0c8f2afd624591263"
+  },
+  "airdrop_compress/ui/web/index.html": {
+    "mtime": 1792404651.406438,
+    "seen": 1794123056.0368052,
+    "ast_hash": "a8ea9e25d1b77300efc72723471f353e",
+    "semantic_hash": "a8ea9e25d1b77300efc72723471f353e"
+  },
+  "docs/ARCHITECTURE.md": {
+    "mtime": 1792404651.407742,
+    "seen": 1794123056.0368059,
+    "ast_hash": "2b454b0d9bfc6171127c45b088b21573",
+    "semantic_hash": "2b454b0d9bfc6171127c45b088b21573"
+  },
+  "docs/DEPLOYMENT.md": {
+    "mtime": 1792404651.4080906,
+    "seen": 1794123056.0368068,
+    "ast_hash": "94ce4116cae53b84fdb8b3595af72472",
+    "semantic_hash": "94ce4116cae53b84fdb8b3595af72472"
+  },
+  "docs/FAQ.md": {
+    "mtime": 1792404651.408457,
+    "seen": 1794123056.0368068,
+    "ast_hash": "19d4dfd9a0bf066835d0380f4ea76c29",
+    "semantic_hash": "19d4dfd9a0bf066835d0380f4ea76c29"
+  },
+  "docs/FORMATS.md": {
+    "mtime": 1792404651.408831,
+    "seen": 1794123056.036808,
+    "ast_hash": "309aa8730276a53ba728b36ce59c1a14",
+    "semantic_hash": "309aa8730276a53ba728b36ce59c1a14"
+  },
+  "docs/INSTALL.md": {
+    "mtime": 1792404651.4091904,
+    "seen": 1794123056.036809,
+    "ast_hash": "ae95155bc1322197f00384f3798e9299",
+    "semantic_hash": "ae95155bc1322197f00384f3798e9299"
+  },
+  "docs/PLUGINS.md": {
+    "mtime": 1792404651.4099889,
+    "seen": 1794123056.03681,
+    "ast_hash": "9825187a434903e0d67bc504fe154cae",
+    "semantic_hash": "9825187a434903e0d67bc504fe154cae"
+  },
+  "docs/RELEASING.md": {
+    "mtime": 1792404651.4103172,
+    "seen": 1794123056.036811,
+    "ast_hash": "2f7d5882069e224633ca24d437454808",
+    "semantic_hash": "2f7d5882069e224633ca24d437454808"
+  },
+  "docs/SECURITY_AUDIT.md": {
+    "mtime": 1792406047.8688402,
+    "seen": 1794123056.036811,
+    "ast_hash": "2f174edb4881a7af99d91cfe1cda2e75",
+    "semantic_hash": "2f174edb4881a7af99d91cfe1cda2e75"
+  },
+  "docs/TROUBLESHOOTING.md": {
+    "mtime": 1792404651.4119895,
+    "seen": 1794123056.036812,
+    "ast_hash": "cc7e532914bff61a733582d2ad1e673c",
+    "semantic_hash": "cc7e532914bff61a733582d2ad1e673c"
+  },
+  "docs/USER_GUIDE.md": {
+    "mtime": 1792404651.4125519,
+    "seen": 1794123056.036813,
+    "ast_hash": "836b66a607ce4b43acd8eaaf16f3ee8a",
+    "semantic_hash": "836b66a607ce4b43acd8eaaf16f3ee8a"
+  },
+  "packaging/How to open AirDrop Compress.html": {
+    "mtime": 1792397445.868303,
+    "seen": 1794123056.036814,
+    "ast_hash": "61269a3b7e1defe1bf8e4ccd6cb0ad0b",
+    "semantic_hash": "61269a3b7e1defe1bf8e4ccd6cb0ad0b"
+  },
+  "requirements-dev.txt": {
+    "mtime": 1792404651.4136035,
+    "seen": 1794123056.0368152,
+    "ast_hash": "a7b6d9c016f10b567d5e8ae43b067ba8",
+    "semantic_hash": "a7b6d9c016f10b567d5e8ae43b067ba8"
+  },
+  "requirements.txt": {
+    "mtime": 1792396031.498931,
+    "seen": 1794123056.036816,
+    "ast_hash": "eb43523638a8d813a30ba85f7a6f8723",
+    "semantic_hash": "eb43523638a8d813a30ba85f7a6f8723"
+  },
+  "site/404.html": {
+    "mtime": 1792404651.4141502,
+    "seen": 1794123056.036816,
+    "ast_hash": "bf1a968e98a3d094003339a34227e851",
+    "semantic_hash": "bf1a968e98a3d094003339a34227e851"
+  },
+  "site/docs_template.html": {
+    "mtime": 1792404651.4287975,
+    "seen": 1794123056.0368168,
+    "ast_hash": "00da341a4f58f33987b40d83e933d768",
+    "semantic_hash": "00da341a4f58f33987b40d83e933d768"
+  },
+  "site/index.html": {
+    "mtime": 1792404651.4292748,
+    "seen": 1794123056.036818,
+    "ast_hash": "69ffff609f9701c9d74d917012f41b44",
+    "semantic_hash": "69ffff609f9701c9d74d917012f41b44"
+  },
+  "airdrop_compress/ui/web/icon.svg": {
+    "mtime": 1792396031.4915054,
+    "seen": 1794123056.036819,
+    "ast_hash": "4b4d99dfeb45fa3e06c4247ba6be51e0",
+    "semantic_hash": "4b4d99dfeb45fa3e06c4247ba6be51e0"
+  },
+  "site/assets/img/app-about-build-dark.webp": {
+    "mtime": 1792404651.4161499,
+    "seen": 1794123056.03682,
+    "ast_hash": "a32bf0067cf43dc2eef4412be1ffb581",
+    "semantic_hash": "a32bf0067cf43dc2eef4412be1ffb581"
+  },
+  "site/assets/img/app-about-build-light.webp": {
+    "mtime": 1792404651.416975,
+    "seen": 1794123056.03682,
+    "ast_hash": "df5c3155fb17c5b240dac675132834fb",
+    "semantic_hash": "df5c3155fb17c5b240dac675132834fb"
+  },
+  "site/assets/img/app-dashboard-dark.webp": {
+    "mtime": 1792404651.4195235,
+    "seen": 1794123056.036821,
+    "ast_hash": "e3d24abf399bcf4f849ef7e2b77c8751",
+    "semantic_hash": "e3d24abf399bcf4f849ef7e2b77c8751"
+  },
+  "site/assets/img/app-dashboard-light.webp": {
+    "mtime": 1792404651.4206243,
+    "seen": 1794123056.036822,
+    "ast_hash": "a3135d5ce3ada07b526f1a43be3462ce",
+    "semantic_hash": "a3135d5ce3ada07b526f1a43be3462ce"
+  },
+  "site/assets/img/app-images-dark.webp": {
+    "mtime": 1792404651.421547,
+    "seen": 1794123056.036823,
+    "ast_hash": "8c9b93c55539377102cf22fa3d52e4aa",
+    "semantic_hash": "8c9b93c55539377102cf22fa3d52e4aa"
+  },
+  "site/assets/img/app-images-light.webp": {
+    "mtime": 1792404651.4223778,
+    "seen": 1794123056.036824,
+    "ast_hash": "4c32da360867095fb59e2bff34fab802",
+    "semantic_hash": "4c32da360867095fb59e2bff34fab802"
+  },
+  "site/assets/img/app-plugins-dark.webp": {
+    "mtime": 1792404651.4230833,
+    "seen": 1794123056.0368252,
+    "ast_hash": "1cd98ca223fd6cdd2db3f7a87bd64a66",
+    "semantic_hash": "1cd98ca223fd6cdd2db3f7a87bd64a66"
+  },
+  "site/assets/img/app-plugins-light.webp": {
+    "mtime": 1792404651.4240167,
+    "seen": 1794123056.0368252,
+    "ast_hash": "4f634f528c4d6115380c20ace0930db8",
+    "semantic_hash": "4f634f528c4d6115380c20ace0930db8"
+  },
+  "site/assets/img/apple-touch-icon.png": {
+    "mtime": 1792404651.4244862,
+    "seen": 1794123056.0368261,
+    "ast_hash": "e9775dcbd18d95ed295bcc501c6dfbbb",
+    "semantic_hash": "e9775dcbd18d95ed295bcc501c6dfbbb"
+  },
+  "site/assets/img/favicon-32.png": {
+    "mtime": 1792404651.4248457,
+    "seen": 1794123056.036881,
+    "ast_hash": "8a05659f76f78622eb47e6f85a013cfd",
+    "semantic_hash": "8a05659f76f78622eb47e6f85a013cfd"
+  },
+  "site/assets/img/icon.svg": {
+    "mtime": 1792404651.425144,
+    "seen": 1794123056.0368829,
+    "ast_hash": "4b4d99dfeb45fa3e06c4247ba6be51e0",
+    "semantic_hash": "4b4d99dfeb45fa3e06c4247ba6be51e0"
+  },
+  "site/assets/img/og-image.png": {
+    "mtime": 1792404651.42685,
+    "seen": 1794123056.036885,
+    "ast_hash": "11395ba86764c85b6d2979cf6df7ef23",
+    "semantic_hash": "11395ba86764c85b6d2979cf6df7ef23"
+  }
+}
