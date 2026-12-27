@@ -102,6 +102,7 @@ The app is also a command-line program:
 dropfold run                        # watch the folder without a window
 dropfold scan                       # convert what is in the folder now
 dropfold settings                   # show the settings and where they are saved
+dropfold devices pair               # add another device on the same network
 dropfold plugin validate my-plugin  # check a plugin
 ```
 

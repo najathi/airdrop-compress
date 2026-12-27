@@ -57,4 +57,19 @@ struct Options: Codable, Equatable {
         // Only texts, numbers and booleans: this can't fail.
         return try! JSONSerialization.data(withJSONObject: ["images": images])
     }
+
+    /// These options with what another device changed.
+    func with(_ changes: [String: Any]) -> Options {
+        guard let images = changes["images"] as? [String: Any] else { return self }
+        var new = self
+        new.format = images["format"] as? String ?? format
+        for format in quality.keys {
+            if let value = images["\(format)_quality"] as? Int { new.quality[format] = Double(value) }
+        }
+        new.maxDimension = images["max_dimension"] as? Int ?? maxDimension
+        new.targetSizeKB = images["target_size_kb"] as? Int ?? targetSizeKB
+        new.metadata = images["metadata"] as? String ?? metadata
+        new.webNames = images["seo_filenames"] as? Bool ?? webNames
+        return new
+    }
 }

@@ -64,6 +64,8 @@ You need a Mac with Xcode, and the Rust targets `aarch64-apple-ios` and `aarch64
 
 To run it on your own iPhone, choose your team under **Signing & Capabilities**. A free Apple account is enough; the app then works for 7 days. TestFlight, the App Store and longer installs need the paid Apple Developer Program.
 
+The app encrypts its connection to other devices with its own library. Before the first App Store upload, answer Apple's export compliance questions again and check `ITSAppUsesNonExemptEncryption` in `Info.plist`.
+
 ## Signing the desktop apps
 
 - **Mac:** builds are signed ad hoc, so people confirm the first launch once. Removing that step needs a *Developer ID* certificate from the paid Apple Developer Program and notarisation.

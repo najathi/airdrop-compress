@@ -99,9 +99,9 @@ function add(files) {
 // Results ------------------------------------------------------------------
 
 function size(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  if (bytes < 1000) return `${bytes} B`;
+  if (bytes < 1e6) return `${(bytes / 1000).toFixed(1)} KB`;
+  return `${(bytes / 1e6).toFixed(1)} MB`;
 }
 
 function change(before, after) {
@@ -128,7 +128,7 @@ function draw(job) {
   const text = document.createElement("div");
   const after = job.files?.[0].data.length;
   const isText = job.files?.[0].name.endsWith(".md");
-  const done = job.files && (isText ? "Converted to Markdown" : `${size(job.file.size)} to ${size(after)}, ${change(job.file.size, after)}`);
+  const done = job.files && (isText ? `Converted to Markdown, ${size(after)}` : `${size(job.file.size)} to ${size(after)}, ${change(job.file.size, after)}`);
   text.append(element("div", "name", job.file.name), element("div", "detail", job.error ?? done ?? job.state));
   const saves = element("div", "saves", "");
   for (const file of job.files ?? []) {

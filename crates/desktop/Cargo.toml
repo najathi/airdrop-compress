@@ -10,6 +10,7 @@ repository.workspace = true
 anyhow = "1"
 dropfold-core = { path = "../core" }
 dropfold-engine = { path = "../engine" }
+dropfold-sync = { path = "../sync" }
 futures-channel = "0.3"
 futures-util = { version = "0.3", default-features = false }
 gpui = { version = "0.3", default-features = false, features = ["font-kit"] }
@@ -35,7 +36,7 @@ objc2-app-kit = { version = "0.3", features = ["NSStatusItem", "NSStatusBarButto
 objc2-foundation = "0.3"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_UI_HiDpi", "Win32_Foundation"] }
+windows-sys = { version = "0.101", features = ["Win32_UI_HiDpi", "Win32_Foundation"] }
 
 [package.metadata.deb]
 name = "dropfold"

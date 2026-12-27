@@ -11,6 +11,7 @@ final class Item: Identifiable {
     enum State {
         case waiting, converting
         case done(before: Int, files: [SavedFile])
+        case received(from: String, file: SavedFile)
         case failed(String)
     }
 
@@ -27,14 +28,39 @@ final class Work {
 
     private(set) var items: [Item] = []
     var options: Options {
-        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(options), forKey: Self.key) }
+        didSet {
+            guard options != oldValue else { return }
+            UserDefaults.standard.set(try? JSONEncoder().encode(options), forKey: Self.key)
+            if !adopting { devices.share(options) }
+        }
     }
+    let devices = Devices()
+    /// True while options from another device are taken over, which mustn't be sent back.
+    private var adopting = false
     /// Photos are large; several at once could use up the memory iOS allows.
     private var last: Task<Void, Never>?
 
     init() {
         let saved = UserDefaults.standard.data(forKey: Self.key)
         options = saved.flatMap { try? JSONDecoder().decode(Options.self, from: $0) } ?? Options()
+    }
+
+    func connect() {
+        devices.open(options: options) { [weak self] file in
+            guard let self else { return }
+            let source = URL(filePath: file.path)
+            let size = try source.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+            let url = Self.freeName(for: file.name)
+            try FileManager.default.moveItem(at: source, to: url)
+            let item = Item(name: file.name)
+            item.state = .received(from: file.from, file: SavedFile(url: url, size: size))
+            items.insert(item, at: 0)
+        } adopt: { [weak self] changes in
+            guard let self else { return }
+            adopting = true
+            options = options.with(changes)
+            adopting = false
+        }
     }
 
     func add(files: [URL]) {
@@ -74,25 +100,31 @@ final class Work {
                 }.value
                 item.name = name
                 item.state = .done(before: before, files: files)
+                files.forEach(devices.share)
             } catch {
                 item.state = .failed(error.localizedDescription)
             }
         }
     }
 
-    /// Saves under a name nobody uses yet: `a.webp`, then `a-1.webp`.
     private nonisolated static func save(_ file: FinishedFile) throws -> SavedFile {
+        let url = freeName(for: file.name)
+        try file.data.write(to: url, options: .atomic)
+        return SavedFile(url: url, size: file.data.count)
+    }
+
+    /// A name nobody uses yet: `a.webp`, then `a-1.webp`.
+    private nonisolated static func freeName(for name: String) -> URL {
         let folder = URL.documentsDirectory
-        let ending = (file.name as NSString).pathExtension
-        let stem = (file.name as NSString).deletingPathExtension
-        var url = folder.appending(path: file.name)
+        let ending = (name as NSString).pathExtension
+        let stem = (name as NSString).deletingPathExtension
+        var url = folder.appending(path: name)
         var number = 0
         while FileManager.default.fileExists(atPath: url.path) {
             number += 1
             url = folder.appending(path: "\(stem)-\(number).\(ending)")
         }
-        try file.data.write(to: url, options: .atomic)
-        return SavedFile(url: url, size: file.data.count)
+        return url
     }
 }
 

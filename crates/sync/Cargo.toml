@@ -1,0 +1,22 @@
+[package]
+name = "dropfold-sync"
+description = "Shares results and settings between paired devices on the same network"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+dropfold-core = { path = "../core" }
+getrandom = "0.4.4"
+log = "0.4.35"
+serde = "1.0.230"
+serde_json = "1.0.157"
+sha2 = "0.11"
+snow = { version = "0.10.3", default-features = false, features = ["std", "use-blake2", "use-chacha20poly1305", "use-curve25519", "use-getrandom"] }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+mdns-sd = "0.23.1"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.1.0 - 2026-12-28
+
+### Added
+- **Your devices work together.** Add your other computers and Android phones under **Devices**: new results appear on all of them, and the image and document settings stay the same. Files go directly from device to device on your own network, encrypted, with no server or account. See [Your other devices](docs/USER_GUIDE.md#your-other-devices).
+- `dropfold devices` lists, adds and removes devices on the command line.
+- The iPhone and iPad app (Xcode only) can take part too.
+
+### Changed
+- Android: the app now has network permissions, which it uses only for devices you add. Android 17 and later ask before the first time.
+- Sizes count 1 KB as 1000 bytes everywhere, as macOS and phones do. A target size of 200 KB now means 200,000 bytes.
+- Plugins can't produce any file type that Windows, macOS or Linux would run.
+
+### Fixed
+- Web app: documents show the size of the result.
+- Website: tables fit on small phones.
+
 ## 3.0.0 - 2026-12-27
 
 AirDrop Compress is now **Dropfold**, rewritten in Rust.

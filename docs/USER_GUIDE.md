@@ -25,6 +25,7 @@ The icon is faded while Dropfold is paused or needs your attention. Closing the 
 
 - **Activity** lists every file with its result: *Done* with the space saved, *Skipped* or *Failed* with the reason. Drop files on it, or click to choose some, to convert them now.
 - **Images**, **Documents** and **General** hold the settings.
+- **Devices** connects your other computers and phones. See [Your other devices](#your-other-devices).
 - **Plugins** adds file types, on a Mac. See the [Plugin guide](PLUGINS.md).
 - **About** has the version, the update check, the log and **Uninstall…**.
 
@@ -88,10 +89,31 @@ Settings are saved at once. The file is `settings.json` in the [data folder](INS
 - **Files already in the folder** converts what is there now.
 - **History → Clear…** forgets which files were converted, so they can be converted again.
 
+## Your other devices
+
+What Dropfold converts on one device can appear on the others. This works between Macs, Windows and Linux computers and Android phones on the same network.
+
+**To add a device:**
+
+1. Open **Devices** in Dropfold on both, and choose **Add a device**.
+2. Choose **Pair** next to the other device's name on one of them. If it isn't listed, enter the address that the other device shows.
+3. Both show a six-digit number. If the numbers are the same, choose **Yes, pair** on both.
+
+**Then:**
+
+- **New results** go to the results folder of the other devices, or `Download/Dropfold` on a phone. Originals stay where they are. Files from before pairing aren't sent.
+- **Image and document settings** are the same everywhere; the latest change wins. Folders, notifications and plugins stay separate.
+- A device that is off or away gets its files the next time both are on the same network, up to 30 days later. Phones connect only while Dropfold is open.
+- Deleting a file on one device doesn't delete it on another.
+
+Two switches under **Devices** turn off either part. **Remove…** ends the connection; the files stay. The browser version can't connect to other devices.
+
+On a computer without a window, use `dropfold devices pair`.
+
 ## Pausing
 
 While Dropfold is paused, new files wait in the folder and are **not** converted when you resume. Use **Files already in the folder** for those.
 
 ## Privacy
 
-Everything happens on your computer. See [Privacy](PRIVACY.md).
+Files are converted on your computer, and go only to devices that you add. See [Privacy](PRIVACY.md).

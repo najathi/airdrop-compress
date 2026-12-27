@@ -1,4 +1,4 @@
-Dropfold makes photos smaller and documents readable, on your phone. Nothing is uploaded: the app doesn't even have the internet permission.
+Dropfold makes photos smaller and documents readable, on your phone. Nothing is uploaded to a server.
 
 Choose files in the app, or share them to Dropfold from any other app.
 
@@ -13,9 +13,13 @@ DOCUMENTS
 - PDF, Word, PowerPoint, Excel, EPUB, HTML, CSV and more become Markdown, with their headings, lists and tables
 - Code and config files are kept as they are, in a code block
 
+YOUR OTHER DEVICES
+- Add your computer or another phone, and new results and options are shared between them
+- Directly over your own network, encrypted, while the app is open. The network permission is used only for this
+
 SIMPLE AND PRIVATE
 - Results are saved in Download/Dropfold. Your originals stay as they are
-- No account, no ads, no tracking, no permissions
+- No account, no ads, no tracking
 - Free and open source (MIT)
 
 Dropfold is also available for Mac, Windows, Linux and the browser.

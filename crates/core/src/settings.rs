@@ -223,6 +223,11 @@ impl Settings {
         }
     }
 
+    /// Takes over what is valid in a patch from another device, which may run another version.
+    pub fn accepting(&self, patch: &Value) -> Self {
+        self.merge(patch).0
+    }
+
     fn merge(&self, patch: &Value) -> (Self, Vec<String>) {
         let mut errors = Vec::new();
         let mut settings = self.clone();

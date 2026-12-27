@@ -195,6 +195,9 @@ svg { fill: currentColor; }
   .wrap { padding: 0 16px; }
   .footer-grid { grid-template-columns: 1fr; }
   .cta-row .btn { flex: 1 1 100%; }
+  .prose table { font-size: .84rem; }
+  .prose th, .prose td { padding: 7px 6px; }
+  .prose th:first-child, .prose td:first-child { padding-left: 0; }
 }
 .center-img { margin: 0 auto 18px; }
 section[id], .prose h2[id], .prose h3[id] { scroll-margin-top: 76px; }

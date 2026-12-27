@@ -16,6 +16,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
+import java.io.OutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -28,6 +29,7 @@ sealed interface State {
     data object Waiting : State
     data object Converting : State
     class Done(val before: Int, val files: List<Saved>) : State
+    class Received(val from: String, val file: Saved) : State
     class Failed(val reason: String) : State
 }
 
@@ -47,9 +49,24 @@ class Work(application: Application) : AndroidViewModel(application) {
     /** Photos are large; two at once could use up a small phone's memory. */
     private val oneAtATime = Mutex()
 
+    val devices = Devices(application, viewModelScope, ::options, ::receive) { keep(options.with(it)) }
+
     fun change(new: Options) {
+        keep(new)
+        devices.share(new)
+    }
+
+    private fun keep(new: Options) {
         options = new
         preferences.edit { putString("options", new.toJson()) }
+    }
+
+    /** Saves a file from another device next to this phone's own results. */
+    private suspend fun receive(file: Arrival) {
+        val saved = save(file.name, file.file.length().toInt()) { out -> file.file.inputStream().use { it.copyTo(out) } }
+        withContext(Dispatchers.Main) {
+            items.add(0, Item(System.nanoTime(), file.name).apply { state = State.Received(file.from, saved) })
+        }
     }
 
     fun add(files: List<Uri>) {
@@ -69,7 +86,10 @@ class Work(application: Application) : AndroidViewModel(application) {
 
     private fun convert(file: Uri, name: String, options: Options): State = try {
         val data = resolver.openInputStream(file)?.use { it.readBytes() } ?: throw IOException()
-        State.Done(data.size, Converter.run(name, data, options).map(::save))
+        val files = Converter.run(name, data, options).map { file ->
+            save(file.name, file.data.size) { it.write(file.data) }.also { devices.share(file) }
+        }
+        State.Done(data.size, files)
     } catch (e: ConversionError) {
         State.Failed(e.message.orEmpty())
     } catch (_: SecurityException) {
@@ -100,18 +120,18 @@ class Work(application: Application) : AndroidViewModel(application) {
         return if (ending == null) name else "$name.$ending"
     }
 
-    private fun save(file: Finished): Saved {
-        val ending = file.name.substringAfterLast('.')
+    private fun save(name: String, size: Int, write: (OutputStream) -> Unit): Saved {
+        val ending = name.substringAfterLast('.')
         val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ending) ?: "text/markdown"
         val values = ContentValues().apply {
-            put(MediaStore.Downloads.DISPLAY_NAME, file.name)
+            put(MediaStore.Downloads.DISPLAY_NAME, name)
             put(MediaStore.Downloads.MIME_TYPE, type)
             put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Dropfold")
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IOException()
         try {
-            resolver.openOutputStream(uri)?.use { it.write(file.data) } ?: throw IOException()
+            resolver.openOutputStream(uri)?.use(write) ?: throw IOException()
             values.clear()
             values.put(MediaStore.Downloads.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
@@ -119,6 +139,6 @@ class Work(application: Application) : AndroidViewModel(application) {
             resolver.delete(uri, null, null)
             throw e
         }
-        return Saved(file.name, uri, type, file.data.size)
+        return Saved(name, uri, type, size)
     }
 }

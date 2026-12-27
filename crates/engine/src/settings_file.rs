@@ -60,6 +60,11 @@ impl SettingsFile {
         self.change(|settings| Ok(settings.patched(patch)?))
     }
 
+    /// Takes over the valid part of an update from another device.
+    pub fn accept(&self, patch: &Value) -> Result<(Settings, Settings), SaveError> {
+        self.change(|settings| Ok(settings.accepting(patch)))
+    }
+
     /// Saves what the user decided about one plugin; `None` forgets it.
     pub fn set_plugin(&self, id: &str, value: Option<Value>) -> Result<(), SaveError> {
         let change = |settings: &Settings| {

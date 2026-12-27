@@ -26,6 +26,12 @@ final class ConvertTests: XCTestCase {
         app.buttons["Options"].tap()
         XCTAssert(app.switches["Web-friendly names"].waitForExistence(timeout: 5))
         keep(app, "3-options")
+        app.buttons["Done"].tap()
+
+        app.buttons["Devices"].tap()
+        app.buttons["Add a device"].tap()
+        XCTAssert(app.staticTexts["Looking for devices…"].waitForExistence(timeout: 10), app.debugDescription)
+        keep(app, "4-devices")
     }
 
     private func keep(_ app: XCUIApplication, _ name: String) {

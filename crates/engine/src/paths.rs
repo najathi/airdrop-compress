@@ -66,6 +66,11 @@ impl Paths {
         self.support.join("plugins")
     }
 
+    /// The other devices and what still has to be sent to them.
+    pub fn sync(&self) -> PathBuf {
+        self.support.join("sync")
+    }
+
     pub fn engine_lock(&self) -> PathBuf {
         self.support.join("engine.lock")
     }
@@ -85,6 +90,7 @@ impl Paths {
             return gone(fs::remove_dir_all(&self.logs));
         }
         gone(fs::remove_dir_all(self.plugins()))?;
+        gone(fs::remove_dir_all(self.sync()))?;
         let (settings, history) = (self.settings(), self.history());
         let locks = [settings.with_extension("lock"), history.with_extension("lock")];
         for file in [settings, history, self.activity(), self.engine_lock(), self.log_file()].iter().chain(&locks) {

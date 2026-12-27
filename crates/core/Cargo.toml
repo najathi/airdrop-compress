@@ -8,7 +8,7 @@ repository.workspace = true
 
 [dependencies]
 fast_image_resize = "6"
-jiff = "0.2"
+jiff = "1.1"
 heifer = { version = "1.11", default-features = false, features = ["heic", "avif", "avif-encoder"] }
 image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tiff", "webp"] }
 markitdown-core = "0.2"

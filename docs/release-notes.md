@@ -1,14 +1,14 @@
-AirDrop Compress is now **Dropfold**, rewritten from scratch in Rust.
+Your devices now work together.
 
-- Runs on macOS, Windows and Linux.
-- Click the icon in the menu bar or tray for a small panel with everything you need often. The full window has every setting.
-- Much smaller and lighter, and photos convert faster. See `docs/PERFORMANCE.md` for the measurements.
-- Every conversion runs in its own process, so a damaged file can't stop the app. On macOS that process is sandboxed.
+- **Add your other computers and Android phones** under **Devices**. What one converts appears on the others, and the image and document settings stay the same.
+- Files go directly from device to device on your own network, encrypted. There is no server and no account, and nothing listens on the network until you add a device.
+- To pair two devices, open **Devices → Add a device** on both, and check that they show the same six digits.
+- Sizes now count 1 KB as 1000 bytes everywhere, as macOS and phones do.
 
-**Upgrading from AirDrop Compress on a Mac:** install Dropfold, quit AirDrop Compress and move it to the Bin. Your settings, history, plugins and output folder carry over.
+**Android:** the app now has network permissions, which it uses only for devices you add.
 
 **Good to know**
 
+- Phones connect only while Dropfold is open. A device that is away gets its files later, for up to 30 days.
 - The apps aren't signed with a paid certificate yet, so macOS and Windows warn you the first time. The disk image explains how to open it.
-- Plugins work on macOS only and now need Python 3.9 or newer on your Mac.
-- `.doc`, `.rtf`, `.odt` and `.webarchive` files convert on macOS only.
+- Coming from AirDrop Compress (version 2)? Install Dropfold, quit the old app and move it to the Bin. Your settings, history, plugins and output folder carry over.

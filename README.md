@@ -27,6 +27,7 @@ Dropfold was called **AirDrop Compress** before version 3. [How to move over](do
 - **Watches a folder** from the menu bar or system tray, and converts what arrives.
 - **Images** (HEIC, JPEG, PNG, TIFF, GIF, BMP, WebP, AVIF) become WebP, AVIF or JPEG, with control over quality, target size, dimensions, metadata, colour and names.
 - **Documents** (PDF, Word, PowerPoint, Excel, HTML, EPUB, CSV, text, code and more) become Markdown.
+- **Your devices** share new results and settings over your own network, encrypted, without a server or account.
 - **Plugins** add other types, in a sandbox (macOS).
 
 | | Mac | Windows | Linux | Android | iPhone, iPad | Browser |
@@ -34,6 +35,7 @@ Dropfold was called **AirDrop Compress** before version 3. [How to move over](do
 | Convert files you choose | Yes | Yes | Yes | Yes | Xcode only | Yes |
 | Watch a folder, tray icon | Yes | Yes | Yes | | | |
 | Share from other apps | | | | Yes | Open in… | |
+| Share results with your devices | Yes | Yes | Yes | Yes | Xcode only | |
 | DOC, RTF, ODT; plugins; sandboxed worker | Yes | | | | | |
 
 ## Install

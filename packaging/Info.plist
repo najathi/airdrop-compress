@@ -17,4 +17,6 @@
 <key>NSDesktopFolderUsageDescription</key><string>Dropfold converts new files in the AirDrop folder on your Desktop.</string>
 <key>NSDownloadsFolderUsageDescription</key><string>Dropfold converts files that AirDrop saves in your Downloads folder.</string>
 <key>NSDocumentsFolderUsageDescription</key><string>Dropfold converts files you choose from your Documents folder.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Dropfold shares results with your own devices on your network, once you add one.</string>
+<key>NSBonjourServices</key><array><string>_dropfold._tcp</string></array>
 </dict></plist>

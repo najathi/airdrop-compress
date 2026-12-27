@@ -16,5 +16,7 @@
 		<string>org.idpf.epub-container</string><string>public.plain-text</string>
 	</array>
 </dict></array>
+<key>NSLocalNetworkUsageDescription</key><string>Dropfold shares results with your own devices on your network, once you add one.</string>
+<key>NSBonjourServices</key><array><string>_dropfold._tcp</string></array>
 <key>ITSAppUsesNonExemptEncryption</key><false/>
 </dict></plist>

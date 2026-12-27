@@ -46,6 +46,14 @@ data class Options(
         return JSONObject().put("images", images).toString()
     }
 
+    /** These options with what another device changed. */
+    fun with(changes: JSONObject): Options {
+        val all = JSONObject(toJson())
+        val images = all.getJSONObject("images")
+        changes.optJSONObject("images")?.let { new -> new.keys().forEach { images.put(it, new.get(it)) } }
+        return fromJson(all.toString())
+    }
+
     companion object {
         fun fromJson(text: String?): Options {
             val images = text?.let { JSONObject(it).optJSONObject("images") } ?: return Options()

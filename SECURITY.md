@@ -31,7 +31,9 @@ Dropfold converts files that other people send you, so it treats every file as *
 | Updates | The check uses HTTPS, accepts only a plain version number, and opens only links to this repository. Nothing is downloaded or installed automatically. |
 | Other users of the computer | Settings, history and log are readable only by your user account on macOS and Linux, and are in your user profile on Windows. |
 | The web app | It is static, loads nothing from other sites, and has a content security policy. Files are never sent anywhere. |
-| Android | The app requests no permissions, not even internet access. Shared files must come through another app's content provider. |
+| Strangers on the network | Dropfold doesn't listen on the network until you add a device. Connections are encrypted (Noise XX), and each device accepts only the keys of devices you paired. Pairing needs the same six digits on both screens, confirmed by you, and gives an attacker one guess in a million. |
+| A paired device that is taken over | It can send results and conversion settings, not change folders, plugins or existing files. File types that can run code are neither sent nor accepted, names are cleaned, and on a Mac received files are marked as downloaded. |
+| Android | The app asks for no access to files. The network permission is used only for your own devices. Shared files must come through another app's content provider. |
 
 ### Known limits
 

@@ -36,7 +36,7 @@ impl Status {
 pub struct Item {
     pub id: u64,
     pub name: String,
-    /// `image`, `document`, `plugin` or `other`.
+    /// `image`, `document`, `plugin`, `received` (from another device) or `other`.
     pub kind: String,
     pub status: Status,
     pub message: String,
@@ -100,11 +100,11 @@ fn now() -> f64 {
 
 /// The local date and time, for logs.
 pub fn timestamp() -> String {
-    jiff::Zoned::now().strftime("%Y-%m-%d %H:%M:%S").to_string()
+    jiff::ZonedDateTime::now().strftime("%Y-%m-%d %H:%M:%S").to_string()
 }
 
 fn today() -> String {
-    jiff::Zoned::now().strftime("%Y-%m-%d").to_string()
+    jiff::ZonedDateTime::now().strftime("%Y-%m-%d").to_string()
 }
 
 impl Activity {
@@ -186,7 +186,8 @@ impl Activity {
             }
             item.finished = Some(now());
             let item = item.clone();
-            if item.status != Status::Skipped {
+            // What another device converted counts there.
+            if item.status != Status::Skipped && item.kind != "received" {
                 let day = state.days.entry(today()).or_default();
                 if item.status == Status::Failed {
                     day.failed += 1;

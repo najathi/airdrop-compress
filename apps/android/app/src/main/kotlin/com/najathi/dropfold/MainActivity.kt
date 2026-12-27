@@ -39,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,6 +84,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        work.devices.show(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        work.devices.show(false)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         receive(intent)
@@ -106,12 +117,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun App(work: Work) {
     var showOptions by rememberSaveable { mutableStateOf(false) }
+    var showDevices by rememberSaveable { mutableStateOf(false) }
     val choose = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), work::add)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Dropfold") },
-                actions = { TextButton(onClick = { showOptions = true }) { Text("Options") } },
+                actions = {
+                    TextButton(onClick = { showDevices = true }) { Text("Devices") }
+                    TextButton(onClick = { showOptions = true }) { Text("Options") }
+                },
             )
         },
         bottomBar = {
@@ -133,7 +148,7 @@ private fun App(work: Work) {
                         "documents become Markdown.",
                     TextAlign.Center,
                 )
-                Muted("Results are saved in Download/Dropfold. Nothing leaves this phone.", TextAlign.Center)
+                Muted("Results are saved in Download/Dropfold. Nothing is uploaded: files go only to your own devices, if you add them.", TextAlign.Center)
             }
         } else {
             LazyColumn(contentPadding = space) {
@@ -144,10 +159,19 @@ private fun App(work: Work) {
     if (showOptions) {
         ModalBottomSheet(onDismissRequest = { showOptions = false }) { OptionsSheet(work.options, work::change) }
     }
+    if (showDevices) {
+        val close = {
+            showDevices = false
+            work.devices.run("close_pairing")
+        }
+        ModalBottomSheet(close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            DevicesSheet(work.devices)
+        }
+    }
 }
 
 @Composable
-private fun Muted(text: String, align: TextAlign = TextAlign.Start) {
+fun Muted(text: String, align: TextAlign = TextAlign.Start) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align)
 }
 
@@ -155,7 +179,11 @@ private fun Muted(text: String, align: TextAlign = TextAlign.Start) {
 private fun Entry(item: Item) {
     val context = LocalContext.current
     val state = item.state
-    val files = (state as? State.Done)?.files.orEmpty()
+    val files = when (state) {
+        is State.Done -> state.files
+        is State.Received -> listOf(state.file)
+        else -> emptyList()
+    }
     fun open() {
         val file = files.firstOrNull() ?: return
         val view = Intent(Intent.ACTION_VIEW).setDataAndType(file.uri, file.type)
@@ -180,6 +208,7 @@ private fun Entry(item: Item) {
                 State.Converting -> LinearProgressIndicator(Modifier.fillMaxWidth())
                 is State.Failed ->
                     Text(state.reason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                is State.Received -> Muted("From ${state.from}")
                 is State.Done -> {
                     val first = state.files.first()
                     if (first.type.startsWith("image/")) {

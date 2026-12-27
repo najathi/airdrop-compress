@@ -4,12 +4,21 @@ import SwiftUI
 @main
 struct DropfoldApp: App {
     @State private var work = Work()
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
             ContentView(work: work)
                 // “Open in Dropfold” from Files, Mail and other apps.
                 .onOpenURL { work.add(files: [$0]) }
+                .onChange(of: phase, initial: true) {
+                    switch phase {
+                    case .active: work.connect()
+                    // iOS cuts the connections of apps that aren't in front.
+                    case .background: work.devices.close()
+                    default: break
+                    }
+                }
         }
     }
 }
@@ -19,6 +28,7 @@ struct ContentView: View {
     @State private var photos: [PhotosPickerItem] = []
     @State private var choosingFiles = false
     @State private var showingOptions = false
+    @State private var showingDevices = false
 
     var body: some View {
         NavigationStack {
@@ -29,12 +39,15 @@ struct ContentView: View {
                         ContentUnavailableView {
                             Label("Smaller photos, readable documents", systemImage: "drop.fill")
                         } description: {
-                            Text("Photos become WebP, AVIF or JPEG. Documents become Markdown. Nothing leaves this device.")
+                            Text("Photos become WebP, AVIF or JPEG. Documents become Markdown. Nothing is uploaded: files go only to your own devices, if you add them.")
                         }
                     }
                 }
                 .navigationTitle("Dropfold")
-                .toolbar { Button("Options", systemImage: "slider.horizontal.3") { showingOptions = true } }
+                .toolbar {
+                    Button("Devices", systemImage: "laptopcomputer.and.iphone") { showingDevices = true }
+                    Button("Options", systemImage: "slider.horizontal.3") { showingOptions = true }
+                }
                 .safeAreaInset(edge: .bottom) {
                     HStack(spacing: 12) {
                         PhotosPicker(selection: $photos, matching: .images, preferredItemEncoding: .current) {
@@ -62,6 +75,7 @@ struct ContentView: View {
             return true
         }
         .sheet(isPresented: $showingOptions) { OptionsView(options: $work.options) }
+        .sheet(isPresented: $showingDevices) { DevicesView(devices: work.devices) }
     }
 }
 
@@ -78,17 +92,26 @@ private struct Entry: View {
                     case .converting: ProgressView()
                     case .failed(let reason): Text(reason).foregroundStyle(.red)
                     case .done(let before, let files): Text(summary(before, files))
+                    case .received(let from, _): Text("From \(from)")
                     }
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             }
             Spacer()
-            if case .done(_, let files) = item.state {
+            if !files.isEmpty {
                 ShareLink(items: files.map(\.url)) { Label("Share", systemImage: "square.and.arrow.up") }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
             }
+        }
+    }
+
+    private var files: [SavedFile] {
+        switch item.state {
+        case .done(_, let files): files
+        case .received(_, let file): [file]
+        default: []
         }
     }
 

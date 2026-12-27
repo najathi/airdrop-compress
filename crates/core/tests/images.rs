@@ -146,9 +146,9 @@ fn transparency_survives_or_turns_white() {
 fn target_size_is_respected_or_reported() {
     let photo = file(&picture(900, 700, 255), ImageFormat::Png);
     let done = convert(&photo, "png", &settings(|s| s.target_size_kb = 40)).unwrap();
-    assert!(done.outputs[0].data.len() <= 40 * 1024, "{}", done.outputs[0].data.len());
+    assert!(done.outputs[0].data.len() <= 40_000, "{}", done.outputs[0].data.len());
     let done = convert(&photo, "png", &settings(|s| s.target_size_kb = 1)).unwrap();
-    assert!(done.outputs[0].data.len() <= 1024 || done.note.contains("couldn't reach 1 KB"));
+    assert!(done.outputs[0].data.len() <= 1000 || done.note.contains("couldn't reach 1 KB"));
 }
 
 #[test]

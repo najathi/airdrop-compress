@@ -81,7 +81,7 @@ impl History {
                         "source": source,
                         "output": first,
                         "outputs": outputs,
-                        "converted_at": jiff::Zoned::now().strftime("%Y-%m-%d %H:%M:%S").to_string(),
+                        "converted_at": jiff::ZonedDateTime::now().strftime("%Y-%m-%d %H:%M:%S").to_string(),
                     }),
                 );
             }),

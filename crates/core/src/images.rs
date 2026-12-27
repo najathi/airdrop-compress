@@ -439,7 +439,7 @@ fn fit_to_size(p: &Prepared, codec: Codec, s: &Images, target: usize) -> Result<
 
 fn encode_one(p: &Prepared, codec: Codec, s: &Images, lossless: bool) -> Result<Encoded> {
     if s.target_size_kb > 0 && !lossless {
-        return fit_to_size(p, codec, s, s.target_size_kb as usize * 1024);
+        return fit_to_size(p, codec, s, s.target_size_kb as usize * 1000);
     }
     let quality = codec.quality(s);
     let data = encode(&p.pixels, codec, quality, s, p.opaque, &p.tags, lossless)?;

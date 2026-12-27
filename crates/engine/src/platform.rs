@@ -38,6 +38,33 @@ pub fn copy_origin(source: &Path, target: &Path) {
     let _ = (source, target);
 }
 
+/// Marks a file from another device, so Gatekeeper checks it like one that came by AirDrop.
+pub fn mark_received(file: &Path) {
+    #[cfg(target_os = "macos")]
+    {
+        let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        if let Err(e) = xattr::set(file, QUARANTINE, format!("0081;{now:x};Dropfold;").as_bytes()) {
+            log::warn!("Couldn't tag {}: {e}", file.display());
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = file;
+}
+
+/// What the owner calls this computer.
+pub fn computer_name() -> String {
+    #[cfg(target_os = "macos")]
+    let name = std::process::Command::new("/usr/sbin/scutil")
+        .args(["--get", "ComputerName"])
+        .output()
+        .map(|out| String::from_utf8_lossy(&out.stdout).into_owned());
+    #[cfg(target_os = "linux")]
+    let name = std::fs::read_to_string("/proc/sys/kernel/hostname");
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+    let name = std::env::var("COMPUTERNAME");
+    name.map(|n| n.trim().to_owned()).ok().filter(|n| !n.is_empty()).unwrap_or_else(|| "Computer".into())
+}
+
 /// When the file landed in its folder. Its modification date can't tell: that is when a photo
 /// was taken.
 pub fn arrived(metadata: &Metadata) -> Option<SystemTime> {

@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 dropfold-core = { path = "../core" }
+dropfold-sync = { path = "../sync" }
 file-id = "0.2"
 log = { version = "0.4", features = ["std"] }
 notify = { version = "9", default-features = false, features = ["macos_fsevent"] }

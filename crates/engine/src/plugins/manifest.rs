@@ -3,6 +3,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use dropfold_core::naming::is_risky;
 use serde_json::Value;
 
 use super::PERMISSIONS;
@@ -10,36 +11,6 @@ use crate::about::VERSION;
 
 const API_VERSION: u64 = 1;
 const MAX_TIMEOUT: u64 = 600;
-/// Opening one of these can run code or start another app, so no plugin may make them.
-const FORBIDDEN: [&str; 27] = [
-    ".app",
-    ".command",
-    ".tool",
-    ".terminal",
-    ".sh",
-    ".zsh",
-    ".bash",
-    ".csh",
-    ".pkg",
-    ".mpkg",
-    ".dmg",
-    ".scpt",
-    ".scptd",
-    ".applescript",
-    ".workflow",
-    ".action",
-    ".jar",
-    ".fileloc",
-    ".webloc",
-    ".inetloc",
-    ".url",
-    ".prefpane",
-    ".kext",
-    ".dylib",
-    ".so",
-    ".plugin",
-    ".bundle",
-];
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Kind {
@@ -169,7 +140,7 @@ impl Manifest {
             return Err("'id' must be 2-41 lowercase letters, digits or dashes".into());
         }
         let outputs = extensions(&raw, "outputs")?;
-        if let Some(bad) = outputs.iter().find(|o| FORBIDDEN.contains(&o.as_str())) {
+        if let Some(bad) = outputs.iter().find(|o| is_risky(o.trim_start_matches('.'))) {
             return Err(format!("plugins may not create {bad} files (they can run code)"));
         }
         let permissions = strings(&raw, "permissions")?;

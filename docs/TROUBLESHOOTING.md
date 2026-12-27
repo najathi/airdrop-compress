@@ -65,6 +65,17 @@ xattr -dr com.apple.quarantine /Applications/Dropfold.app
 
 Dropfold draws with the graphics card and needs a Vulkan driver. Install `mesa-vulkan-drivers`, or use the [command line](INSTALL.md#command-line).
 
+## My devices don't find each other
+
+- Open **Devices → Add a device** on **both** at the same time.
+- Both must be on the same network. Guest and office Wi-Fi often keeps devices apart, and so do some VPNs.
+- **Enter the address** that the other device shows. Some networks block only the search.
+- **Mac:** allow Dropfold under **System Settings → Privacy & Security → Local Network**. If the firewall is on, allow incoming connections too.
+- **Windows:** allow Dropfold in the firewall for private networks, and set your Wi-Fi to *Private*.
+- **Linux:** open TCP port 47653 and UDP port 5353 if you have a firewall.
+- **Android 17 or later:** allow *Nearby devices* under **Settings → Apps → Dropfold → Permissions**.
+- **Phones** connect only while Dropfold is open on the screen.
+
 ## Plugins
 
 - **Its files changed:** you updated the plugin, or something else changed it. Turn it on again to approve it.

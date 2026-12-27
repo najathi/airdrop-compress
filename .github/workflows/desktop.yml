@@ -95,7 +95,7 @@ jobs:
             macOS) app=dist/Dropfold.app/Contents/MacOS/dropfold ;;
             Windows) app=target/release/dropfold.exe ;;
           esac
-          for view in --page=activity --page=images --page=about --panel; do
+          for view in --page=activity --page=images --page=devices --page=about --panel; do
             "$app" "$view" & pid=$!
             sleep 8
             file="shots/$RUNNER_OS${view#-}.png"
@@ -148,7 +148,7 @@ jobs:
           dropfold scan
           Xvfb :7 -screen 0 1000x800x24 & sleep 2
           openbox & sleep 1
-          for view in --page=activity --page=images --page=about --panel; do
+          for view in --page=activity --page=images --page=devices --page=about --panel; do
             dropfold "$view" & pid=$!
             sleep 6
             file="shots/Linux${view#-}.png"

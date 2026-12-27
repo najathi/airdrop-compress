@@ -7,8 +7,9 @@ crates/
 ├── core/       the converters, settings, history and file naming. No system calls, so it runs anywhere
 ├── engine/     the desktop engine: folder watcher, worker processes, sandbox, plugins, command line
 ├── desktop/    the Mac, Windows and Linux app: tray icon, panel and window (GPUI)
+├── sync/       paired devices: finding them, the encrypted connection, what is sent
 ├── web/        the core as WebAssembly
-└── mobile/     the core as a library for Android (JNI) and iOS (C)
+└── mobile/     the core and sync as a library for Android (JNI) and iOS (C)
 apps/
 ├── android/    the Android app (Kotlin, Jetpack Compose)
 └── ios/        the iPhone and iPad app (SwiftUI)
@@ -33,6 +34,16 @@ packaging/      installers for the desktop apps
 5. **Place.** The engine picks one free name for all results of a file and moves them into place, which never overwrites anything. It then updates the history and activity.
 
 A worker costs a few milliseconds to start. In return, a damaged file can crash only its own worker, and the memory for a large photo is given back as soon as it's done.
+
+## Devices
+
+`dropfold-sync` connects paired devices directly, over TCP on the local network. The engine and the phone apps implement its `Host` trait, which says where a file goes and what happens with settings.
+
+- **Finding:** mDNS service `_dropfold._tcp` under a random-looking id. The device's name is announced only while a device is being added. iOS lets apps do this only through its own Bonjour service, so there the app does it.
+- **Connection:** Noise XX (`Noise_XX_25519_ChaChaPoly_BLAKE2s`). Each device has a key of its own, and accepts only the keys of paired devices.
+- **Pairing:** both devices show six digits made from the handshake and a random number from each side. Each side commits to its number before it sees the other's, so somebody in between has one guess in a million.
+- **Files:** results made after pairing wait in an outbox (up to 2,000 files and 30 days) until each device has them. A file is checked with SHA-256 before it appears. Received files are never sent on, and deletions are never passed on.
+- **Settings:** only the `images` and `documents` sections. The latest change wins.
 
 ## Safety
 

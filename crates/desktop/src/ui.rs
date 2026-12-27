@@ -12,6 +12,7 @@ use dropfold_engine::about::{APP_NAME, AUTHOR, CONTACT_EMAIL, REPOSITORY, VERSIO
 use dropfold_engine::engine::{Engine, State};
 use dropfold_engine::plugins::{InstallError, PERMISSIONS, Plugin, Setting, SettingKind, Status as PluginStatus};
 use dropfold_engine::{login, updates};
+use dropfold_sync::{Device, Pairing, Presence};
 use gpui::{
     AnyElement, App, Context, Div, ExternalPaths, FocusHandle, Hsla, KeyBinding, PathPromptOptions, PromptLevel,
     Rgba, SharedString, Stateful, Window, WindowAppearance, actions, div, prelude::*, px, relative, rgb, rgba,
@@ -38,16 +39,18 @@ pub enum Tab {
     Activity,
     Images,
     Documents,
+    Devices,
     General,
     Plugins,
     About,
 }
 
 impl Tab {
-    const ALL: [(Self, &str); 6] = [
+    const ALL: [(Self, &str); 7] = [
         (Self::Activity, "Activity"),
         (Self::Images, "Images"),
         (Self::Documents, "Documents"),
+        (Self::Devices, "Devices"),
         (Self::General, "General"),
         (Self::Plugins, "Plugins"),
         (Self::About, "About"),
@@ -115,6 +118,9 @@ pub struct Panel {
     message: Option<SharedString>,
     comparison: Vec<(Format, u64)>,
     focus: FocusHandle,
+    /// The address of a device that isn't found by itself, as typed so far.
+    address: String,
+    address_focus: FocusHandle,
 }
 
 type Change = Box<dyn Fn(&mut Panel, &mut Window, &mut Context<Panel>)>;
@@ -140,7 +146,9 @@ impl Panel {
             })
             .detach();
         }
-        Self { compact, tab, filter: None, message: None, comparison: Vec::new(), focus }
+        let address_focus = cx.focus_handle();
+        let (message, comparison, address) = (None, Vec::new(), String::new());
+        Self { compact, tab, filter: None, message, comparison, focus, address, address_focus }
     }
 
     /// Runs something that may take a while away from the interface, then shows its message.
@@ -677,6 +685,212 @@ impl Panel {
             .into_any_element()
     }
 
+    fn devices(&self, engine: &Engine, t: Theme, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let Some(status) = engine.devices().map(dropfold_sync::Devices::status) else {
+            let text = "Another copy of Dropfold is running and looks after your devices.";
+            return card(t).py_4().text_sm().text_color(t.muted).child(text).into_any_element();
+        };
+        let act = |id: &'static str, label: &'static str, main: bool, act: fn(&dropfold_sync::Devices)| {
+            let button = if main { primary(id, label, t) } else { button(id, label, t) };
+            button.on_click(cx.listener(move |panel, _, _, cx| {
+                panel.background(cx, move |engine| {
+                    if let Some(devices) = engine.devices() {
+                        act(devices);
+                    }
+                    Ok(None)
+                });
+            }))
+        };
+        let pairing = match &status.pairing {
+            Pairing::Closed => card(t).child(row(
+                "Your other computers and phones",
+                "They must be on the same network as this one",
+                t,
+                act("add-device", "Add a device", true, dropfold_sync::Devices::open_pairing),
+            )),
+            Pairing::Open => {
+                let place = status.address.as_ref().map_or(String::new(), |a| format!(" Its address is {a}."));
+                let hint = format!(
+                    "On the other device, open Devices and choose Add a device. This one is called {}.{place}",
+                    status.name
+                );
+                let nearby: Vec<_> = status
+                    .nearby
+                    .iter()
+                    .map(|device| {
+                        let id = device.id.clone();
+                        let pair =
+                            primary(format!("pair-{id}"), "Pair", t).on_click(cx.listener(move |panel, _, _, cx| {
+                                let id = id.clone();
+                                panel.background(cx, move |engine| {
+                                    if let Some(devices) = engine.devices() {
+                                        devices.pair(&id);
+                                    }
+                                    Ok(None)
+                                });
+                            }));
+                        row(&device.name, "", t, pair)
+                    })
+                    .collect();
+                let cancel = act("cancel-pairing", "Cancel", false, dropfold_sync::Devices::close_pairing);
+                card(t).child(row("Looking for devices…", hint, t, cancel)).children(nearby).child(row(
+                    "Not listed?",
+                    "Enter the address that the other device shows",
+                    t,
+                    self.address_field(t, window, cx),
+                ))
+            }
+            Pairing::Calling => card(t).child(row(
+                "Connecting…",
+                "",
+                t,
+                act("cancel-pairing", "Cancel", false, dropfold_sync::Devices::close_pairing),
+            )),
+            Pairing::Asking { name, code, answered } => {
+                let question = if *answered {
+                    format!("Waiting for {name}…")
+                } else {
+                    format!("Does {name} show the same number?")
+                };
+                let number = div()
+                    .py_2()
+                    .text_center()
+                    .text_size(px(34.))
+                    .font_weight(gpui::FontWeight::SEMIBOLD)
+                    .child(code.clone());
+                let answers = div()
+                    .flex()
+                    .justify_center()
+                    .gap_2()
+                    .py_2()
+                    .child(act("code-differs", "No", false, |d| d.answer_pairing(false)))
+                    .child(act("code-matches", "Yes, pair", true, |d| d.answer_pairing(true)));
+                card(t)
+                    .py_3()
+                    .child(div().text_center().text_sm().child(question))
+                    .child(number)
+                    .when(!answered, |d| d.child(answers))
+            }
+        };
+        let notice = status.notice.clone().map(|text| card(t).py_2().text_sm().child(text));
+        let list: Vec<_> = status.devices.iter().map(|device| Self::device(device, t, cx)).collect();
+        let share = |id, on: bool, files: bool, settings: bool, cx: &mut Context<Self>| {
+            let change: Change = Box::new(move |panel, _, cx| {
+                panel.background(cx, move |engine| {
+                    let Some(devices) = engine.devices() else { return Ok(None) };
+                    devices.set_sharing(files, settings).map(|()| None).map_err(|e| e.to_string())
+                });
+            });
+            Self::switch(id, on, t, cx, change)
+        };
+        let (files, settings) = (status.share_files, status.share_settings);
+        let options = card(t)
+            .child(row(
+                "Share new results",
+                "What one device converts appears in the results folder of the others",
+                t,
+                share("share-files", files, !files, settings, cx),
+            ))
+            .child(row(
+                "Same conversion settings",
+                "Images and Documents settings; the latest change wins",
+                t,
+                share("share-settings", settings, files, !settings, cx),
+            ));
+        let about = "Devices send files directly to each other, encrypted, and only on your own network. There is no server \
+                     and no account. Originals are never sent, and deleting a file here doesn't delete it elsewhere.";
+        div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(pairing)
+            .children(notice)
+            .when(!list.is_empty(), |d| d.child(card(t).children(list)).child(options))
+            .child(card(t).py_2().text_xs().text_color(t.muted).child(about))
+            .into_any_element()
+    }
+
+    /// A field for addresses such as `192.168.1.20` or `192.168.1.20:47653`. GPUI has no text
+    /// field, and numbers need only a small one.
+    fn address_field(&self, t: Theme, window: &Window, cx: &mut Context<Self>) -> Div {
+        let focused = self.address_focus.is_focused(window);
+        let empty = self.address.is_empty();
+        let text = match (empty, focused) {
+            (true, false) => "192.168.1.20".to_owned(),
+            (_, true) => format!("{}|", self.address),
+            (_, false) => self.address.clone(),
+        };
+        let field = div()
+            .id("address")
+            .track_focus(&self.address_focus)
+            .w(px(170.))
+            .px_2()
+            .py_1()
+            .rounded_md()
+            .border_1()
+            .border_color(if focused { t.accent } else { t.line })
+            .text_sm()
+            .when(empty && !focused, |d| d.text_color(t.muted))
+            .child(text)
+            .on_click(cx.listener(|panel, _, window, cx| {
+                panel.address_focus.focus(window, cx);
+                cx.notify();
+            }))
+            .on_key_down(cx.listener(|panel, event: &gpui::KeyDownEvent, _, cx| {
+                let key = &event.keystroke;
+                let typed = match key.key.as_str() {
+                    "enter" => return panel.connect(cx),
+                    "backspace" => {
+                        panel.address.pop();
+                        String::new()
+                    }
+                    "v" if key.modifiers.secondary(cx) => {
+                        cx.read_from_clipboard().and_then(|item| item.text()).unwrap_or_default()
+                    }
+                    _ => key.key_char.clone().unwrap_or_default(),
+                };
+                let fits = |c: &char| c.is_ascii_digit() || matches!(c, '.' | ':');
+                panel.address.extend(typed.chars().filter(fits));
+                // The longest one: 255.255.255.255:65535
+                panel.address.truncate(21);
+                cx.notify();
+            }));
+        let connect = button("connect", "Connect", t).on_click(cx.listener(|panel, _, _, cx| panel.connect(cx)));
+        div().flex().gap_2().child(field).child(connect)
+    }
+
+    fn connect(&mut self, cx: &mut Context<Self>) {
+        let address = self.address.clone();
+        self.background(cx, move |engine| {
+            engine.devices().map_or(Ok(None), |devices| devices.pair_address(&address).map(|()| None))
+        });
+    }
+
+    fn device(device: &Device, t: Theme, cx: &mut Context<Self>) -> Div {
+        let plural = if device.waiting == 1 { "" } else { "s" };
+        let state = match device.presence {
+            Presence::Syncing => "Syncing…".to_owned(),
+            Presence::Nearby if device.waiting > 0 => format!("Nearby, {} file{plural} waiting", device.waiting),
+            Presence::Nearby => "Up to date".into(),
+            Presence::Away if device.waiting > 0 => format!("Not here now, {} file{plural} waiting", device.waiting),
+            Presence::Away => "Not here now".into(),
+        };
+        let (key, name) = (device.key.clone(), device.name.clone());
+        let remove =
+            button(format!("remove-{key}"), "Remove…", t).on_click(cx.listener(move |panel, _, window, cx| {
+                let key = key.clone();
+                let detail =
+                    "It no longer sends files here or gets any. Files that were shared stay on both devices.";
+                panel.confirm(&format!("Remove {name}?"), detail, "Remove", window, cx, move |panel, cx| {
+                    panel.background(cx, move |engine| {
+                        let Some(devices) = engine.devices() else { return Ok(None) };
+                        devices.remove(&key).map(|()| None).map_err(|e| e.to_string())
+                    });
+                });
+            }));
+        row(&device.name, device.problem.clone().unwrap_or(state), t, remove)
+    }
+
     fn general(engine: &Engine, s: &Settings, t: Theme, cx: &mut Context<Self>) -> AnyElement {
         let folder = |key: &'static str, automatic: &'static str, cx: &mut Context<Self>| {
             let change =
@@ -1098,6 +1312,12 @@ impl Panel {
                 .when(!chosen, |d| d.hover(|s| s.bg(t.control)))
                 .child(label)
                 .on_click(cx.listener(move |panel, _, _, cx| {
+                    if panel.tab == Tab::Devices && tab != Tab::Devices {
+                        panel.background(cx, |engine| {
+                            engine.devices().inspect(|d| d.close_pairing());
+                            Ok(None)
+                        });
+                    }
                     panel.tab = tab;
                     cx.notify();
                 }))
@@ -1133,6 +1353,7 @@ fn entry(item: Item, output: &Path, t: Theme) -> Stateful<Div> {
                 if change >= 0.0 { format!("{change:.0}% smaller") } else { format!("{:.0}% larger", -change) };
             format!("{} to {}, {change}", human_size(item.before), human_size(item.after))
         }
+        Status::Done if item.kind == "received" => item.message,
         Status::Done => item.outputs.join(", "),
         Status::Queued => "Waiting".into(),
         Status::Processing => "Converting…".into(),
@@ -1215,6 +1436,7 @@ impl Render for Panel {
             Tab::Activity => self.activity(&engine, t, cx),
             Tab::Images => self.images(&settings.images, t, cx),
             Tab::Documents => Self::documents(&settings, t, cx),
+            Tab::Devices => self.devices(&engine, t, window, cx),
             Tab::General => Self::general(&engine, &settings, t, cx),
             Tab::Plugins => Self::plugins(&engine, &settings, t, cx),
             Tab::About => Self::about(t, cx),

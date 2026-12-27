@@ -7,7 +7,7 @@ Yes. It's free and open source under the MIT licence.
 No. Originals are only ever read. Results are saved as new files in the output folder, and existing files there are never overwritten.
 
 ### Does it upload my files anywhere?
-No. Everything is processed on your own device, also in the web app. The only network request is the desktop app's daily update check on GitHub, which you can turn off in **General**. See [Privacy](PRIVACY.md).
+No. Everything is processed on your own device, also in the web app. Files go to another device only if you [add it](USER_GUIDE.md#your-other-devices), and then directly, over your own network. The only request to the internet is the desktop app's daily update check on GitHub, which you can turn off in **General**. See [Privacy](PRIVACY.md).
 
 ### What does it run on?
 macOS 12 or later, Windows 10 and 11, Linux, and Android 10 or later. On an iPhone or iPad, use the [web app](https://najathi.github.io/airdrop-compress/app/). See [Installing](INSTALL.md).
@@ -19,7 +19,7 @@ It became Dropfold in version 3. Your settings, history and plugins carry over. 
 The converters are. Three things work only on a Mac, because they use parts of macOS: plugins, `.doc`/`.rtf`/`.odt`/web archive files, and recognising AirDrop files.
 
 ### Do my devices sync?
-No. Each device converts its own files, and there is no account. To move files between devices, use AirDrop, Quick Share or a shared folder that Dropfold watches.
+They can. Add your other computers and phones under **Devices**, and new results and conversion settings are shared between them. It works on your own network, without an account or a server. See [Your other devices](USER_GUIDE.md#your-other-devices).
 
 ### Why does my computer warn me about the app?
 The apps aren't signed with a paid certificate yet. You confirm once. See [Installing](INSTALL.md).

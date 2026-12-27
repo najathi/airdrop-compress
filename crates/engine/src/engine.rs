@@ -12,6 +12,7 @@ use dropfold_core::activity::{Activity, Status};
 use dropfold_core::history::{self, History};
 use dropfold_core::naming::{fit_name, human_size, seo_slug};
 use dropfold_core::settings::{Format, Settings};
+use dropfold_sync::{Devices, Reach};
 use notify::Watcher;
 use serde_json::{Value, json};
 
@@ -64,7 +65,11 @@ pub struct Engine {
     pub history: History,
     pub paths: Paths,
     pub plugins: Plugins,
-    settings: SettingsFile,
+    pub(crate) settings: SettingsFile,
+    pub(crate) devices: OnceLock<Arc<Devices>>,
+    pub(crate) opening_devices: Mutex<()>,
+    /// Held while names are chosen in the results folder and files moved to them.
+    pub(crate) placing: Mutex<()>,
     /// This app, started again for each conversion.
     program: PathBuf,
     launched: SystemTime,
@@ -74,7 +79,7 @@ pub struct Engine {
     left: Mutex<Option<Left>>,
     changed: OnceLock<Listener>,
     report: OnceLock<Reporter>,
-    this: Weak<Self>,
+    pub(crate) this: Weak<Self>,
 }
 
 struct Running {
@@ -82,7 +87,7 @@ struct Running {
     thread: JoinHandle<()>,
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -165,8 +170,6 @@ struct Session {
     wake: Condvar,
     signal: Mutex<Signal>,
     signalled: Condvar,
-    /// Held while names are chosen and files moved to them.
-    placing: Mutex<()>,
 }
 
 impl Session {
@@ -251,6 +254,9 @@ impl Engine {
             history: History::new(paths.history()),
             settings: SettingsFile::open(paths.settings()),
             plugins: Plugins::new(paths.plugins()),
+            devices: OnceLock::new(),
+            opening_devices: Mutex::default(),
+            placing: Mutex::default(),
             paths,
             program,
             launched: SystemTime::now(),
@@ -274,7 +280,7 @@ impl Engine {
         let _ = self.report.set(Box::new(reporter));
     }
 
-    fn notify_change(&self) {
+    pub(crate) fn notify_change(&self) {
         if let Some(listener) = self.changed.get() {
             listener();
         }
@@ -309,8 +315,9 @@ impl Engine {
 
     // Control -------------------------------------------------------------
 
-    /// Starts watching, unless the user paused it.
+    /// Connects to the other devices, and starts watching unless the user paused it.
     pub fn start(&self) {
+        self.start_devices();
         if self.settings().general.paused {
             self.set_state(State::Paused);
             return;
@@ -331,9 +338,18 @@ impl Engine {
         *slot = Some(Running { session, thread });
     }
 
+    fn start_devices(&self) {
+        if let Some(devices) = self.open_devices(Reach::Network) {
+            devices.start();
+        }
+    }
+
     /// Stops watching and waits for conversions in progress.
     pub fn stop(&self) {
         self.end_session(false);
+        if let Some(devices) = self.devices() {
+            devices.stop();
+        }
     }
 
     fn end_session(&self, seamless: bool) {
@@ -393,11 +409,12 @@ impl Engine {
     /// Saves a partial update and applies it.
     pub fn update_settings(&self, patch: &Value) -> Result<(), SaveError> {
         let (old, new) = self.settings.update(patch)?;
+        self.share_settings(&old, &new);
         self.apply(&old, &new);
         Ok(())
     }
 
-    fn apply(&self, old: &Settings, new: &Settings) {
+    pub(crate) fn apply(&self, old: &Settings, new: &Settings) {
         let (a, b) = (&old.general, &new.general);
         let folders =
             |g: &dropfold_core::settings::General| (g.watch_folder.clone(), g.output_folder.clone(), g.workers);
@@ -514,6 +531,8 @@ impl Engine {
         let session = Arc::new(self.new_session());
         let _lock = self.claim_engine().map_err(|e| e.to_string())?.ok_or_else(|| State::Locked.describe())?;
         self.prepare_output(&session)?;
+        // Results wait there until the app itself runs again.
+        self.open_devices(Reach::Network);
         let count = self.enqueue_existing(&session);
         log::info!("Converting {count} files in {}", session.watch.display());
         self.with_workers(&session, || {
@@ -538,7 +557,6 @@ impl Engine {
             wake: Condvar::new(),
             signal: Mutex::default(),
             signalled: Condvar::new(),
-            placing: Mutex::new(()),
         }
     }
 
@@ -586,8 +604,9 @@ impl Engine {
         if !self.wait_for_access(session)? {
             return Ok(());
         }
-        // Another copy may have converted files in the meantime.
+        // Another copy may have converted files in the meantime, and looked after the devices.
         self.activity.reload();
+        self.start_devices();
         self.take_over(session, since);
         self.prepare_output(session)?;
 
@@ -633,7 +652,10 @@ impl Engine {
             && let Some(engine) = self.this.upgrade()
         {
             // On its own thread: applying may stop the session this one belongs to.
-            thread::spawn(move || engine.apply(&old, &new));
+            thread::spawn(move || {
+                engine.share_settings(&old, &new);
+                engine.apply(&old, &new);
+            });
         }
     }
 
@@ -764,8 +786,9 @@ impl Engine {
         });
     }
 
-    fn update_item(&self, id: u64, change: impl FnOnce(&mut dropfold_core::activity::Item)) {
+    pub(crate) fn update_item(&self, id: u64, change: impl FnOnce(&mut dropfold_core::activity::Item)) {
         let log = |item: &dropfold_core::activity::Item| match item.status {
+            Status::Done if item.kind == "received" => log::info!("Received {}: {}", item.name, item.message),
             Status::Done => log::info!("Converted {} to {}", item.name, item.outputs.join(", ")),
             Status::Skipped => log::info!("Skipped {}: {}", item.name, item.message),
             Status::Failed => log::error!("Failed to convert {}: {}", item.name, item.message),
@@ -866,6 +889,7 @@ impl Engine {
         };
         match attempt() {
             Ok((names, after, note)) => {
+                self.share_results(&session.output, &names);
                 self.update_item(id, |item| {
                     item.status = Status::Done;
                     item.after = after;
@@ -903,7 +927,10 @@ impl Engine {
             platform::copy_origin(&job.path, &made.path);
         }
         let after = fs::metadata(&done.made[0].path)?.len();
-        let names = place(session, &stem, &done.made)?;
+        let names = {
+            let _one_at_a_time = lock(&self.placing);
+            place(session, &stem, &done.made)?
+        };
         Ok((names, after, done.note))
     }
 
@@ -913,11 +940,16 @@ impl Engine {
             work.batch_changed = None;
             std::mem::take(&mut work.batch)
         };
-        if let Some(text) = batch.describe()
-            && let Some(report) = self.report.get()
+        if let Some(text) = batch.describe() {
+            self.report(&text);
+        }
+    }
+
+    pub(crate) fn report(&self, text: &str) {
+        if let Some(report) = self.report.get()
             && self.settings().general.notifications
         {
-            report(&text);
+            report(text);
         }
     }
 }
@@ -985,7 +1017,6 @@ fn place(session: &Session, stem: &str, made: &[worker::Made]) -> io::Result<Vec
     }
     let longest = suffixes.iter().max_by_key(|s| s.len()).map_or("", String::as_str);
     let stem = fit_name(stem, &format!("-9999{longest}"));
-    let _one_at_a_time = lock(&session.placing);
     let names = (0u32..)
         .map(|n| if n == 0 { stem.clone() } else { format!("{stem}-{n}") })
         .map(|s| suffixes.iter().map(|suffix| format!("{s}{suffix}")).collect::<Vec<_>>())
