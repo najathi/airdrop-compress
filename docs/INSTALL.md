@@ -1,98 +1,108 @@
-# Installing AirDrop Compress
+# Installing Dropfold
 
-## Requirements
+| System | Needs | Download |
+|---|---|---|
+| **Mac** | macOS 12 Monterey or later, Apple silicon or Intel | `Dropfold-macOS-universal.dmg` |
+| **Windows** | Windows 10 or 11, 64-bit | `Dropfold-Windows-x64-Setup.exe`, or the portable `.zip` |
+| **Linux** | 64-bit Intel or AMD, with a graphics driver that supports Vulkan. Tested on Ubuntu 24.04 | `Dropfold-Linux-x64.deb` or `.tar.gz` |
+| **Android** | Android 10 or later | `Dropfold-Android.apk` |
+| **iPhone, iPad, anything else** | A current browser | [The web app](https://najathi.github.io/airdrop-compress/app/) |
 
-| | |
-|---|---|
-| **macOS** | 12 Monterey or later (tested on the current macOS release) |
-| **Mac** | Apple silicon (M1 or later) for the ready-made download. On an Intel Mac, [build from source](#build-from-source). |
-| **Disk space** | About 200 MB for the app |
-| **Internet** | Not required. The optional daily update check contacts GitHub. |
+All files are on the [latest release](https://github.com/najathi/airdrop-compress/releases/latest). `SHA256SUMS.txt` there lists their checksums.
 
-## Install the app
+The apps aren't signed with a paid Apple or Microsoft certificate yet, so your system warns you the first time. The steps below show how to continue.
 
-1. Download **AirDrop-Compress-arm64.dmg** from the [latest release](https://github.com/najathi/airdrop-compress/releases/latest).
-2. Open the `.dmg` and drag **AirDrop Compress** onto **Applications**.
-3. Open AirDrop Compress from your Applications folder.
+## Mac
+
+1. Open the `.dmg` and drag **Dropfold** onto **Applications**.
+2. Open Dropfold from your Applications folder.
+3. Click **Allow** when macOS asks about your **Desktop** or **Downloads** folder.
 
 ### The first launch
 
-The app isn't notarised by Apple yet, so macOS asks you to confirm the first time. You only do this once.
-
 **macOS 15 Sequoia and later**
 
-1. Open the app. macOS says *"AirDrop Compress" Not Opened*. Click **Done**, not *Move to Trash*.
-2. Open **System Settings → Privacy & Security**, scroll down to **Security**, and click **Open Anyway** next to *"AirDrop Compress" was blocked*.
+1. Open the app. macOS says *"Dropfold" Not Opened*. Click **Done**, not *Move to Trash*.
+2. Open **System Settings → Privacy & Security**, scroll down to **Security**, and click **Open Anyway**.
 3. Click **Open Anyway** again, then enter your password or use Touch ID.
 
-**macOS 12–14:** in Applications, right-click (or Control-click) AirDrop Compress, choose **Open**, then click **Open**.
+**macOS 12–14:** in Applications, right-click Dropfold, choose **Open**, then click **Open**.
 
-**Using Terminal instead (any macOS):**
+**With Terminal instead:** this removes the "downloaded from the internet" mark from this one app. Only do this for apps you trust.
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/AirDrop Compress.app"
+xattr -dr com.apple.quarantine /Applications/Dropfold.app
 ```
 
-This removes the "downloaded from the internet" flag from this one app. Only do this for apps you trust.
+If you clicked *Don't Allow* for the folder, open **System Settings → Privacy & Security → Files and Folders** and turn it on for Dropfold.
 
-The disk image also contains an illustrated **How to open** guide with these steps.
+### Coming from AirDrop Compress
 
-### Allow access to your AirDrop folder
+Dropfold is the new version of AirDrop Compress.
 
-When the app first runs, macOS asks whether AirDrop Compress may access your **Desktop** or **Downloads** folder. Click **Allow**.
+1. Quit AirDrop Compress from its menu bar icon.
+2. Install and open Dropfold.
+3. Move AirDrop Compress to the Bin.
 
-If you clicked *Don't Allow*, or no prompt appeared, open **System Settings → Privacy & Security → Files and Folders**, find AirDrop Compress and turn on the folder. (Or add it under **Full Disk Access**.) The app checks again every 10 seconds and continues on its own.
+Your settings, history, activity, plugins and output folder carry over, because Dropfold uses the same data folder. The two apps never convert at the same time. Dropfold also replaces the old app's login item.
 
-## After installing
+If you used the background service of version 1, remove it first with `launchctl bootout gui/$(id -u)/com.$USER.airdrop-compress` and delete `~/Library/LaunchAgents/com.<your user name>.airdrop-compress.plist`.
 
-- An icon appears in the **menu bar**. The app has no Dock icon.
-- It's set to **open at login**. You can turn that off in **General**.
-- AirDrop something to your Mac to try it. See the [User Guide](USER_GUIDE.md).
+## Windows
+
+1. Run the installer. If SmartScreen appears, choose **More info → Run anyway**.
+2. Dropfold opens in the system tray, near the clock.
+3. Choose the folder to watch under **General**. It starts with your Downloads folder.
+
+The portable version needs no installation: unzip it and run `Dropfold.exe`.
+
+## Linux
+
+```bash
+sudo apt install ./Dropfold-Linux-x64.deb
+```
+
+On systems without `apt`, unpack the `.tar.gz` and run `dropfold` from it. It needs a graphics driver with Vulkan and glibc 2.35 or newer. On Wayland it runs through XWayland, which most desktops include.
+
+On Ubuntu 22.04 without a graphics card, such as in a virtual machine, the window stays black. Use 24.04 there.
+
+The tray icon uses the StatusNotifier standard. KDE, Xfce, Cinnamon and Ubuntu show it. Plain GNOME needs the *AppIndicator* extension; without it, open the window from your applications.
+
+## Android
+
+1. Open the APK on your phone.
+2. Allow your browser or file manager to install apps when Android asks.
+3. Choose files in Dropfold, or share them to it from any app.
+
+## iPhone and iPad
+
+The app isn't in the App Store yet. The [web app](https://najathi.github.io/airdrop-compress/app/) works in Safari and converts files on the device. Developers can run the native app from Xcode, see [Building](RELEASING.md#ios).
 
 ## Updating
 
-Once a day the app checks GitHub for a new version (you can turn this off in **General**). When there's one, a banner appears on the Dashboard and in **About**.
-
-1. Click **Download**, or get the new `.dmg` from [Releases](https://github.com/najathi/airdrop-compress/releases).
-2. Quit AirDrop Compress from its menu bar icon.
-3. Drag the new version onto Applications and choose **Replace**.
-
-Your settings, history and plugins are kept. Updates are never installed automatically.
+Once a day the desktop app checks GitHub for a new version. You can turn this off in **General**. It never downloads or installs anything by itself: click **Get it**, then install the new version over the old one. Your settings, history and plugins are kept.
 
 ## Uninstalling
 
-Open the app, go to **About → Uninstall…** and confirm. This removes:
+First choose **About → Uninstall…**. This removes the settings, history, plugins, log and login item, and quits the app. Then remove the app itself: on a Mac move it to the Bin, on Windows use **Settings → Apps**, and on Linux run `sudo apt remove dropfold`.
 
-- the app (moved to the Trash) and its login item;
-- settings, conversion history and installed plugins (`~/Library/Application Support/AirDropCompress`);
-- the log (`~/Library/Logs/AirDropCompress`).
+**Your originals and everything in the output folder are kept.**
 
-**Your original files and everything in the output folder are kept.**
+| System | Data folder |
+|---|---|
+| Mac | `~/Library/Application Support/AirDropCompress`, log in `~/Library/Logs/AirDropCompress` |
+| Windows | `%LOCALAPPDATA%\Dropfold` |
+| Linux | `~/.local/share/dropfold` |
 
-To uninstall by hand, quit the app, then delete the app, the two folders above, and `~/Library/LaunchAgents/com.najathi.airdropcompress.login.plist`.
+## Command line
 
-## Build from source
-
-You need Python 3.10 or later (from [python.org](https://www.python.org/downloads/macos/) or Homebrew).
-
-```bash
-git clone https://github.com/najathi/airdrop-compress.git
-cd airdrop-compress
-python3 -m venv .venv
-.venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m airdrop_compress gui     # run the menu bar app from source
-packaging/build.sh                            # or build the .app and .dmg for this Mac
-```
-
-The build is for the Mac you build on, so building on an Intel Mac gives an Intel app. See [Releasing](RELEASING.md) for signing and notarisation.
-
-### Command line only (no menu bar app)
-
-The same engine runs headless:
+The app is also a command-line program:
 
 ```bash
-.venv/bin/python -m airdrop_compress run     # watch in the foreground
-./airdrop-compress install                    # or as a background LaunchAgent
+dropfold run                        # watch the folder without a window
+dropfold scan                       # convert what is in the folder now
+dropfold settings                   # show the settings and where they are saved
+dropfold plugin validate my-plugin  # check a plugin
 ```
 
-`./airdrop-compress enable | disable | status | logs | scan | uninstall` manages that background service. It shares the app's settings file. Don't run it and the app at the same time; only one of them processes files.
+On a Mac the program is `/Applications/Dropfold.app/Contents/MacOS/Dropfold`. Settings are shared with the app, and only one of them converts files at a time.

@@ -1,129 +1,97 @@
-# User Guide
+# User guide
 
-## How automatic processing works
+This guide is about the desktop app. The [web app](https://najathi.github.io/airdrop-compress/app/) and the phone apps convert the files you give them; they don't watch a folder.
 
-```
-iPhone ──AirDrop──▶ AirDrop folder ──▶ AirDrop Compress ──▶ airdrop-compress/
-                    (~/Downloads or        detects, checks,        photo.webp
-                     ~/Desktop/AirDrop)    converts                notes.md
-```
+## How automatic conversion works
 
-1. **You receive a file.** macOS saves AirDropped files to `~/Downloads`. If you use a Folder Action (such as *airdropSorter*) that moves them to `~/Desktop/AirDrop`, AirDrop Compress watches that folder instead.
-2. **The app notices it** within a second, using macOS file-system events. It also rescans the folder every 30 seconds as a safety net.
-3. **It waits until the file is complete,** so large files and batches are never read half-written. Empty files are skipped.
-4. **It checks where the file came from.** Files downloaded by a browser or another app (Chrome, Safari, Slack…) are skipped, so only AirDrop files are converted. You can turn this off.
-5. **It checks for duplicates.** The same file is never converted twice, even under a different name.
-6. **It converts the file:** images to WebP, AVIF or JPEG, documents to Markdown, or other types through an enabled plugin.
-7. **It saves the result** to the output folder and adds a line to the Dashboard. One notification sums up each batch.
+1. **A file arrives.** On a Mac, AirDrop saves files to `~/Downloads`. If you have a `~/Desktop/AirDrop` folder, Dropfold watches that one instead. On Windows and Linux it watches your Downloads folder. You can choose any other folder.
+2. **Dropfold waits until the file is complete,** so it never reads half a file.
+3. **On a Mac it checks where the file came from.** Files that a browser or another app downloaded are skipped, so only AirDrop files are converted. You can turn this off. Windows and Linux don't record this, so every new file is converted.
+4. **It checks for repeats.** The same file is never converted twice, even under a different name.
+5. **It converts the file:** images to WebP, AVIF or JPEG, and documents to Markdown.
+6. **It saves the result** in the output folder. One notification sums up each batch.
 
-Only files that arrive **while the app is running** are converted. Files that were already in the folder are left alone. To convert those, use **General → Process files already in the folder**.
+Only files that arrive **while the app is running** are converted. For the others, use **General → Files already in the folder**.
 
-**Your originals are never modified, moved or deleted.**
+**Your originals are never changed, moved or deleted.**
 
-## The menu bar icon
+## The panel
 
-| Icon | Meaning |
-|---|---|
-| Down-arrow circle | Watching for AirDrop files |
-| Filled circle | Converting right now |
-| Pause circle | Paused |
-| Exclamation circle | Needs attention: open the Dashboard |
+Click the Dropfold icon in the menu bar (Mac) or system tray (Windows, Linux). A small panel shows what the app is doing, today's savings and the latest files. From there you can pause, convert files by hand, open the results, or open the full window.
 
-The menu shows the status and today's savings, and has **Pause / Resume**, **Open Dashboard…**, **Open Output Folder**, **Convert Files…** and **Quit**.
+The icon is faded while Dropfold is paused or needs your attention. Closing the window doesn't stop the app. **Quit** does.
 
-Closing the window doesn't quit the app; it keeps working in the menu bar. **Quit** stops it until you open it again or log in again.
+## The window
 
-## The Dashboard
-
-- **Status card:** what the app is doing, the folder it watches, the **Output folder** button and **Pause / Resume**.
-- **Statistics:** files processed and space saved today and in total. Savings count images only.
-- **Settings summary:** your current image format and quality, the document setting and the active plugins. Click one to change it.
-- **Drop zone:** drop any files here, or click **choose files…**, to convert them now. This works for files anywhere on your Mac, not just AirDrops.
-- **Activity:** every file, with its result:
-  - **Done:** the files it created (click a name to show it in Finder) and the size before and after.
-  - **Skipped:** why, for example *Downloaded by Chrome*, *Already converted*, *No converter for .mov files* or *The file is empty*.
-  - **Failed:** a plain-language reason, for example *Not a valid image, or the file is damaged*.
+- **Activity** lists every file with its result: *Done* with the space saved, *Skipped* or *Failed* with the reason. Drop files on it, or click to choose some, to convert them now.
+- **Images**, **Documents** and **General** hold the settings.
+- **Plugins** adds file types, on a Mac. See the [Plugin guide](PLUGINS.md).
+- **About** has the version, the update check, the log and **Uninstall…**.
 
 ## Where converted files go
 
-By default, results go to a folder called **`airdrop-compress`** inside the AirDrop folder:
+By default, results go to a folder called **`airdrop-compress`** inside the watched folder. It keeps the name from before version 3, so nothing moves when you update.
 
-- `~/Downloads/airdrop-compress/`, or
-- `~/Desktop/AirDrop/airdrop-compress/` if you use that folder.
+To change it, go to **General → Results** and enter:
 
-To change it, go to **General → Output folder** and enter:
-
-- **a folder name** (for example `Web Images`), created inside the AirDrop folder; or
+- **a folder name** (for example `Web Images`), created inside the watched folder; or
 - **a full path** (for example `~/Pictures/Web` or `/Volumes/Work/Inbox`).
 
-The output folder can't be the AirDrop folder itself, because results would be picked up and converted again.
+The output folder can't be the watched folder itself, because results would be picked up and converted again.
 
-**File names:** the result keeps the original name with a new extension (`IMG_1286.HEIC` → `IMG_1286.webp`). If that name is taken, a number is added (`IMG_1286-1.webp`); existing files are never overwritten. Very long names are shortened to fit macOS's limit. With **SEO-friendly file names** on, image names become lowercase and hyphenated (`img-1286.webp`).
-
-**Upgrading from version 1:** an existing `Image Compressed` folder is renamed to `airdrop-compress` automatically.
+**File names:** the result keeps the original name with a new extension (`IMG_1286.HEIC` → `IMG_1286.webp`). If that name is taken, a number is added (`IMG_1286-1.webp`); existing files are never overwritten. Very long names are shortened to fit the system's limit. With **Web-friendly names** on, image names become lowercase and hyphenated (`img-1286.webp`).
 
 ## Settings
 
-Settings are saved immediately and kept across restarts. The file is `~/Library/Application Support/AirDropCompress/settings.json`. Each page has a **Reset** option.
+Settings are saved at once. The file is `settings.json` in the [data folder](INSTALL.md#uninstalling). Each page has a **Reset** button.
 
 ### Images
 
 | Setting | Default | What it does |
 |---|---|---|
 | Convert images | On | Turn image conversion off entirely. |
-| Output format | WebP | **Auto**, **WebP**, **AVIF** or **JPEG**. See [Formats](FORMATS.md). |
+| Format | WebP | **Auto**, **WebP**, **AVIF** or **JPEG**. See [Formats](FORMATS.md). |
 | Quality | WebP 80, AVIF 60, JPEG 82 | 1–100 for each format. |
-| Compression effort | Balanced | Fast, Balanced or Smallest (slowest). |
-| Lossless for PNG graphics | Off | Pixel-perfect WebP for screenshots and logos. |
-| Progressive JPEG | On | JPEGs load blurry first, then sharpen. |
+| Effort | Balanced | Fast, Balanced or Smallest (slowest). |
+| Longest edge | Original | Limit the size, for example 1920 px. |
 | Target file size | Off | Fit each image under a size, such as 200 KB. |
-| Skip if the result is larger | Off | Keep well-compressed JPEG/PNG/WebP originals as they are. |
-| Maximum size | Original | Limit the longest edge, for example 1920 px. |
-| Responsive sizes | None | Extra smaller copies such as `photo-800w.webp`. |
-| Photo details (EXIF) | Keep all | Keep all, Remove location, or Remove all. |
-| Colour | Keep profile | Keep the colour profile, or convert to sRGB. |
-| SEO-friendly file names | Off | `IMG_1286 Beach.HEIC` → `img-1286-beach.webp`. |
-| Also save a JPEG fallback | Off | Adds a `.jpg` next to WebP/AVIF results. |
+| Smaller copies | None | Extra copies such as `photo-800w.webp`. |
+| Lossless PNG graphics | Off | Exact WebP copies of screenshots and logos. |
+| Progressive JPEG | On | JPEGs load blurry first, then sharpen. |
+| Skip if the result is larger | Off | Keep well-compressed originals as they are. |
+| Photo details | Keep | Keep, Remove location, or Remove all. |
+| Colour profile | Keep | Keep it, or convert to sRGB. |
+| Web-friendly names | Off | `IMG_1286 Beach.HEIC` becomes `img-1286-beach.webp`. |
+| Also save a JPEG | Off | Adds a `.jpg` next to WebP and AVIF results. |
 
-**Compare formats** (bottom of the Images page) shows how big one of your images would be as WebP, AVIF and JPEG with the current settings. Nothing is saved. Click **Use** to switch to a format.
+**Compare formats** shows how big one of your images would be in each format. Nothing is saved.
 
 ### Documents
 
-| Setting | Default | |
+| Setting | Default | What it does |
 |---|---|---|
-| Convert documents | On | |
-| Largest document to convert | 100 MB | Bigger files are skipped. |
+| Convert documents | On | Turn document conversion off entirely. |
+| Largest document | 100 MB | Bigger files are skipped. |
 
 ### General
 
-| Setting | Default | |
+| Setting | Default | What it does |
 |---|---|---|
-| AirDrop folder | Automatic | Or choose any folder. |
-| Output folder | `airdrop-compress` | See [Where converted files go](#where-converted-files-go). |
-| Only AirDrop files | On | Skip browser and app downloads. |
-| Notifications | On | One per batch. |
-| Open at login | On | Starts quietly in the menu bar. |
-| Files at the same time | 2 | 1–4 files converted in parallel. |
-| Check for updates | On | Once a day, from GitHub. |
+| Watched folder | Automatic | Choose any folder. |
+| Results | `airdrop-compress` | See [Where converted files go](#where-converted-files-go). |
+| Only AirDrop files | On | Mac only. Skips what browsers and apps download. |
+| Notifications | On | One for each batch. |
+| Open at login | On | Starts quietly, without a window. |
+| Files at the same time | 2 | More is faster but uses more memory. |
+| Check for updates | On | Once a day, on GitHub. |
 
-**Housekeeping:**
+- **Files already in the folder** converts what is there now.
+- **History → Clear…** forgets which files were converted, so they can be converted again.
 
-- **Process files already in the folder** converts what's already there.
-- **Clear history** forgets which files were converted, so files received again are converted again. Your files aren't deleted.
-- **Reset all** restores the defaults. Plugins stay installed.
+## Pausing
 
-## Pausing and quitting
-
-- **Pause** (Dashboard or menu bar) stops processing. Files that arrive while paused are **not** converted when you resume. Use *Process files already in the folder* for those.
-- **Quit** stops the app. It starts again at your next login if *Open at login* is on.
-
-## After restarting your Mac
-
-With **Open at login** on, AirDrop Compress starts in the background when you log in and continues watching. Files received while the Mac was off or the app wasn't running aren't converted automatically; use *Process files already in the folder*.
+While Dropfold is paused, new files wait in the folder and are **not** converted when you resume. Use **Files already in the folder** for those.
 
 ## Privacy
 
-- Everything happens on your Mac. Files are never uploaded.
-- The only network request is the optional daily update check to `api.github.com`.
-- The conversion history stores file names and fingerprints (SHA-256) in `~/Library/Application Support/AirDropCompress`, which only your user account can read.
-- AirDrop itself: set **AirDrop → Contacts Only** in Control Center if you don't want strangers nearby to be able to send you files.
+Everything happens on your computer. See [Privacy](PRIVACY.md).

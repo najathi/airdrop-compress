@@ -1,4 +1,4 @@
-// AirDrop Compress website - small progressive enhancements (the page works without JS).
+// Dropfold website - small progressive enhancements (the page works without JS).
 (() => {
   "use strict";
 
@@ -16,6 +16,20 @@
       /* clipboard unavailable (e.g. non-HTTPS preview): leave the text selectable */
     }
   });
+
+  // Point the first button at this visitor's own system. Phones ask for "mobile" first:
+  // Android also calls itself Linux, and an iPad calls itself a Mac.
+  const agent = navigator.userAgent;
+  const os = /android/i.test(agent) ? "android"
+    : /iphone|ipad/i.test(agent) || (/mac/i.test(agent) && navigator.maxTouchPoints > 1) ? "ios"
+    : /mac/i.test(agent) ? "mac" : /windows/i.test(agent) ? "windows" : /linux/i.test(agent) ? "linux" : "";
+  const card = document.querySelector(`.platform[data-os="${os}"]`);
+  const button = document.getElementById("get");
+  if (card && button) {
+    card.classList.add("yours");
+    const link = card.querySelector(".btn");
+    if (os !== "ios") Object.assign(button, { href: link.href, textContent: link.textContent.replace(/^Download (?!for).*/, `Download for ${card.querySelector("h3").textContent}`) });
+  }
 
   // Close the mobile menu after choosing a link.
   const menu = document.querySelector(".menu");

@@ -1,56 +1,79 @@
 # Building and releasing
 
-## Build the app
+You need [Rust](https://rustup.rs); `rust-toolchain.toml` picks the version.
+
+## Desktop
 
 ```bash
-packaging/build.sh
+cargo test --workspace          # tests
+cargo run -p dropfold           # run the app
+cargo build --release -p dropfold
 ```
 
-This:
+Use a separate profile while developing, so your own settings and folders are untouched:
 
-1. installs the build dependencies (`requirements-dev.txt`) and runs the tests;
-2. renders the app icon (`qlmanage` → `sips` → `iconutil`);
-3. builds `dist/AirDrop Compress.app` with PyInstaller (`packaging/AirDropCompress.spec`);
-4. signs it: ad-hoc by default, or with your Developer ID (see below);
-5. smoke-tests the binary;
-6. creates the disk image with `dmgbuild`, including the drag-to-Applications window and the *How to open* guide:
-   - `dist/AirDrop-Compress-<version>-<arch>.dmg`
-   - `dist/AirDrop-Compress-<arch>.dmg`, an identical copy with a stable name, used by the website's download button.
+```bash
+DROPFOLD_HOME=/tmp/dropfold DROPFOLD_WATCH=/tmp/dropfold-inbox cargo run -p dropfold
+```
 
-The app is built for the architecture of the Mac you build on (`arm64` or `x86_64`).
+On Linux, first install the libraries listed in `.github/workflows/desktop.yml`.
 
-## Signing and notarisation
+| Package | Command |
+|---|---|
+| Mac `.dmg` for this Mac | `packaging/macos.sh` |
+| Mac `.dmg` for all Macs | `TARGETS="aarch64-apple-darwin x86_64-apple-darwin" packaging/macos.sh` |
+| Windows and Linux | see the steps in `.github/workflows/desktop.yml` |
 
-Without a Developer ID the app is ad-hoc signed, and users confirm the first launch once (see [Install](INSTALL.md#the-first-launch)). To sign and notarise:
+## Web app and website
 
-1. Join the [Apple Developer Program](https://developer.apple.com/programs/). The **Account Holder** creates a *Developer ID Application* certificate (Xcode → Settings → Accounts → Manage Certificates).
-2. Store notarisation credentials once:
-   ```bash
-   xcrun notarytool store-credentials airdrop-compress --apple-id YOU@EXAMPLE.COM --team-id TEAMID
-   ```
-3. Build:
-   ```bash
-   SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" NOTARY_PROFILE=airdrop-compress packaging/build.sh
-   ```
+```bash
+cargo install wasm-bindgen-cli --version <the version in Cargo.lock>
+crates/web/build.sh
+python site/build.py
+```
 
-The build signs with the hardened runtime and `packaging/entitlements.plist`, then notarises and staples the `.dmg`. Credentials stay in your Keychain and are never written to the repository.
+See [Website deployment](DEPLOYMENT.md).
+
+## Android
+
+You need the Android SDK with the NDK version named in `apps/android/app/build.gradle.kts`, and the Rust targets `aarch64-linux-android`, `armv7-linux-androideabi` and `x86_64-linux-android`.
+
+```bash
+apps/android/native.sh          # the Rust converter for each processor
+cd apps/android
+./gradlew assembleRelease       # APKs, in app/build/outputs/apk/release
+./gradlew bundleRelease         # AAB for app stores, in app/build/outputs/bundle/release
+```
+
+Release builds are signed with the key described in `~/.dropfold/android-signing.properties`:
+
+```
+storeFile=/path/to/android-release.p12
+storePassword=…
+keyAlias=dropfold
+keyPassword=…
+```
+
+`DROPFOLD_SIGNING` can point to another file. Without one, the build is unsigned.
+
+**Back up the key and this file.** Android accepts an update only if it is signed with the same key. Never add them to the repository.
+
+## iOS
+
+You need a Mac with Xcode, and the Rust targets `aarch64-apple-ios` and `aarch64-apple-ios-sim`. Open `apps/ios/Dropfold.xcodeproj` and choose a simulator. Xcode builds the Rust converter itself.
+
+To run it on your own iPhone, choose your team under **Signing & Capabilities**. A free Apple account is enough; the app then works for 7 days. TestFlight, the App Store and longer installs need the paid Apple Developer Program.
+
+## Signing the desktop apps
+
+- **Mac:** builds are signed ad hoc, so people confirm the first launch once. Removing that step needs a *Developer ID* certificate from the paid Apple Developer Program and notarisation.
+- **Windows:** the installer is unsigned, so SmartScreen warns. Removing that needs a code-signing certificate.
 
 ## Release checklist
 
-1. Update `__version__` in `airdrop_compress/__init__.py` and add a section to `CHANGELOG.md`.
-2. Run the checks:
-   ```bash
-   .venv/bin/python -m pytest
-   .venv/bin/pip-audit -r requirements.txt
-   ```
-3. Build: `packaging/build.sh`.
-4. Install the `.dmg` on a clean account or another Mac if you can. Check the first launch, the folder permission prompt, an AirDrop conversion, and *Open at login* after logging out and back in.
-5. Merge to `main`, then publish the release with both disk images:
-   ```bash
-   VERSION=2.1.0
-   gh release create v$VERSION dist/AirDrop-Compress-$VERSION-arm64.dmg dist/AirDrop-Compress-arm64.dmg \
-     --title "AirDrop Compress $VERSION" --notes-file <(sed -n "/^## $VERSION/,/^## /p" CHANGELOG.md | sed '$d')
-   ```
-6. The website updates itself on push to `main` (see [Website deployment](DEPLOYMENT.md)). Its download button points to `releases/latest/download/AirDrop-Compress-arm64.dmg`, so it serves the new version as soon as the release is published.
-
-Users are notified by the in-app update check within a day.
+1. Set the version in `Cargo.toml` (and `apps/ios/App.xcconfig`), and add a section to `CHANGELOG.md` and `docs/release-notes.md`.
+2. Run `cargo test --workspace` and `cargo clippy --workspace --all-targets -- -D warnings`.
+3. Push a tag such as `v3.0.0`. The *Desktop apps* workflow tests, packages and tries the apps on each system, then creates a **draft** release.
+4. Build the Android APK, add it to the draft as `Dropfold-Android.apk`, and add its checksum to `SHA256SUMS.txt`.
+5. Install the packages and check the first launch, a conversion and the upgrade from the last version.
+6. Publish the release, then push the website changes. The download buttons use `releases/latest/download/…`, so the file names must stay the same.

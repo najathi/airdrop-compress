@@ -1,4 +1,4 @@
-"""SVG Minifier - an example AirDrop Compress plugin.
+"""SVG Minifier - an example Dropfold plugin.
 
 Removes comments, editor metadata (Inkscape, Illustrator, Sketch), and extra
 whitespace, and rounds long decimal numbers. Pure Python, no permissions needed.

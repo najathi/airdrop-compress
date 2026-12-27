@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Convert HEIC, JPEG and PNG to WebP or AVIF in your browser · Dropfold</title>
+<meta name="description" content="Convert photos to WebP, AVIF or JPEG and documents to Markdown, right in your browser. Nothing is uploaded, and it's free.">
+<link rel="canonical" href="{{SITE_URL}}app/">
+<meta name="theme-color" content="#f4f7f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1f1f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="Dropfold in your browser">
+<meta property="og:description" content="Photos to WebP, AVIF or JPEG, and documents to Markdown. Nothing is uploaded.">
+<meta property="og:url" content="{{SITE_URL}}app/">
+<meta property="og:image" content="{{SITE_URL}}assets/img/og-image.png">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../"><img src="../assets/img/icon.svg" width="32" height="32" alt=""><span>Dropfold</span></a>
+    <a class="btn small nav-end" href="../#download">Get the app</a>
+  </div>
+</header>
+<main class="wrap tool">
+  <h1>Convert files in your browser</h1>
+  <p class="lead">Your files stay on this device. Nothing is uploaded.</p>
+
+  <label class="drop" id="drop">
+    <input type="file" id="files" multiple>
+    <b>Drop files here, or choose them</b>
+    <span>Photos become WebP, AVIF or JPEG. Documents become Markdown.</span>
+  </label>
+  <noscript><p class="problem">This page needs JavaScript to convert files.</p></noscript>
+
+  <form class="options" id="options">
+    <label>Format
+      <select name="format">
+        <option value="webp">WebP</option><option value="avif">AVIF</option><option value="jpeg">JPEG</option>
+        <option value="auto">Smallest of all (slower)</option>
+      </select></label>
+    <label id="quality-label">Quality <output id="quality-value"></output>
+      <input type="range" name="quality" min="1" max="100"></label>
+    <label>Longest edge
+      <select name="max_dimension">
+        <option value="0">Original</option><option value="3840">3840 px</option><option value="2560">2560 px</option>
+        <option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option>
+      </select></label>
+    <label>Target size
+      <select name="target_size_kb">
+        <option value="0">None</option><option value="100">100 KB</option><option value="200">200 KB</option>
+        <option value="500">500 KB</option><option value="1000">1 MB</option>
+      </select></label>
+    <label>Photo details
+      <select name="metadata">
+        <option value="keep">Keep</option><option value="no_location">Remove location</option><option value="strip">Remove all</option>
+      </select></label>
+    <label class="check"><input type="checkbox" name="seo_filenames"> Web-friendly names</label>
+  </form>
+
+  <section class="results" id="results" aria-live="polite" hidden>
+    <div class="results-head">
+      <h2 id="summary"></h2>
+      <button class="btn small primary" id="save-all" type="button">Save all</button>
+    </div>
+    <ul id="list"></ul>
+  </section>
+</main>
+</body>
+</html>

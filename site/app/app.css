@@ -1,0 +1,27 @@
+.nav-end { margin-left: auto; }
+.tool { max-width: 860px; padding-top: 48px; padding-bottom: 80px; }
+.tool h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); }
+.drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 52px 24px; text-align: center; cursor: pointer;
+        border: 2px dashed var(--faint); border-radius: var(--radius); background: var(--bg-alt); }
+.drop span { color: var(--muted); }
+.drop input { position: absolute; opacity: 0; pointer-events: none; }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 24px; margin: 28px 0; font-size: .92rem; }
+.options label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); }
+.options .check { flex-direction: row; align-items: center; align-self: end; min-height: 42px; }
+.options output { color: var(--text); font-weight: 600; }
+#quality-label { display: grid; grid-template-columns: auto 1fr; }
+#quality-label input { grid-column: 1 / -1; }
+select { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+.results-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--line); padding-top: 24px; }
+.results-head h2 { font-size: 1.2rem; margin: 0; }
+.results ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.results li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.results li > div { flex: 1; min-width: 0; }
+.results .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.results .detail { color: var(--muted); font-size: .9rem; }
+.problem, .results .failed .detail { color: var(--danger); }
+.results .saves { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+@media (max-width: 640px) { .options { grid-template-columns: 1fr 1fr; } .drop { padding: 36px 16px; } }

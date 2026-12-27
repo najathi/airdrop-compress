@@ -4,19 +4,21 @@
 
 | You receive | You get | Converted by |
 |---|---|---|
-| HEIC, HEIF, JPEG, PNG, TIFF, GIF, BMP, WebP, AVIF | WebP, AVIF or JPEG (your choice), plus optional extras | Pillow, pillow-heif, libwebp, libavif |
-| PDF, Word (.docx), PowerPoint (.pptx), Excel (.xlsx, .xls), HTML, CSV, JSON, EPUB, Jupyter (.ipynb), Outlook (.msg), ZIP, .txt, .md | Markdown (.md) | Microsoft MarkItDown, in a sandbox |
-| Old Word (.doc), RTF, OpenDocument (.odt), Safari web archives, WordML | Markdown (.md) | macOS `textutil`, then MarkItDown |
+| HEIC, HEIF, JPEG, PNG, TIFF, GIF, BMP, WebP, AVIF | WebP, AVIF or JPEG (your choice), plus optional extras | Built in |
+| PDF, Word (.docx), PowerPoint (.pptx), Excel (.xlsx, .xls), HTML, CSV, JSON, EPUB, Jupyter (.ipynb), Outlook (.msg), ZIP, .txt, .md | Markdown (.md) | Built in |
+| Old Word (.doc), RTF, OpenDocument (.odt), Safari web archives, WordML | Markdown (.md) | **Mac only:** macOS `textutil`, then the built-in converter |
 | Code and config (.py, .js, .ts, .swift, .sql, .yaml, .json lines, .sh, …), logs, contacts (.vcf), calendar invites (.ics) | Markdown with the content in a code block | Built in, as plain text |
-| Anything a plugin supports (for example .svg with the example plugin) | Whatever the plugin creates | The plugin, in a sandbox |
+| Anything a plugin supports (for example .svg with the example plugin) | Whatever the plugin creates | **Mac only:** the plugin, in a sandbox |
 
-**Not supported:** Apple Pages, Numbers and Keynote files, videos, audio, ProRAW (`.DNG`), and scanned PDFs that contain no text (they'd need OCR, which a plugin could add). These are listed as *Skipped* on the Dashboard with the reason.
+**Not supported:** Apple Pages, Numbers and Keynote files, videos, audio, ProRAW (`.DNG`), and scanned PDFs that contain no text (they'd need OCR, which a plugin could add). The desktop app lists these as *Skipped* with the reason.
+
+The phone and web apps use the same converters as the desktop app. They offer the format, quality, longest edge, target size, photo details and web-friendly names. The other options below are in the desktop app.
 
 ## Images
 
 ### Choosing a format
 
-No single format is best for every image, so you choose, or let **Auto** decide per image.
+No single format is best for every image, so you choose, or let **Auto** decide per image (**Smallest** in the phone and web apps).
 
 | Format | Best for | Watch out for |
 |---|---|---|
@@ -40,17 +42,17 @@ The **Compare formats** tool on the Images page shows the real numbers for one o
 | Option | Details |
 |---|---|
 | **Quality** | 1–100 per format. Suggested ranges: WebP 75–85, AVIF 50–65, JPEG 80–85 (90+ keeps full colour detail). |
-| **Compression effort** | *Fast*: quicker, slightly larger. *Balanced*: recommended. *Smallest*: slowest; matters most for AVIF. |
-| **Target file size** | Lowers the quality until the image fits (never below 30), then shrinks the dimensions if needed. If it still can't fit, the closest result is kept and the Dashboard says so. |
-| **Maximum size** | Limits the longest edge (for example 1920 px). Smaller images aren't enlarged. Animated images keep their size. |
-| **Responsive sizes** | Extra copies at fixed widths (320–1920 px) named `name-800w.webp` and so on, for HTML `srcset`. Widths larger than the image are skipped. |
-| **Lossless for PNG graphics** | WebP only: PNG sources are saved pixel-perfect, which suits screenshots, logos and text. |
+| **Effort** | *Fast*: quicker, slightly larger. *Balanced*: recommended. *Smallest*: slowest; matters most for AVIF. |
+| **Target file size** | Lowers the quality until the image fits (never below 30), then shrinks the dimensions if needed. If it still can't fit, the closest result is kept and the app says so. |
+| **Longest edge** | Limits the longest edge (for example 1920 px). Smaller images aren't enlarged. Animated images keep their size. |
+| **Smaller copies** | Extra copies at fixed widths (320–1920 px) named `name-800w.webp` and so on, for HTML `srcset`. Widths larger than the image are skipped. |
+| **Lossless PNG graphics** | WebP only: PNG sources are saved pixel-perfect, which suits screenshots, logos and text. |
 | **Progressive JPEG** | On by default. |
 | **Skip if the result is larger** | For JPEG, PNG, GIF, WebP and AVIF originals only. HEIC, TIFF and BMP are always converted, because browsers can't show them. |
-| **Photo details** | *Keep all*, *Remove location* (removes GPS and XMP), or *Remove all* (keeps only the colour profile). |
+| **Photo details** | *Keep*, *Remove location* (removes GPS and XMP), or *Remove all* (keeps only the colour profile). |
 | **Convert to sRGB** | Converts colours to sRGB and drops the profile, so colours match on every screen. |
-| **SEO-friendly file names** | Lowercase, hyphenated, ASCII-only names, as Google recommends. |
-| **JPEG fallback** | Adds a `.jpg` next to WebP/AVIF results, for `<picture>` fallbacks. |
+| **Web-friendly names** | Lowercase, hyphenated, ASCII-only names, as Google recommends. |
+| **Also save a JPEG** | Adds a `.jpg` next to WebP/AVIF results, for `<picture>` fallbacks. |
 
 ### Limits
 
@@ -81,8 +83,8 @@ Converted text is tidied (no trailing spaces or runs of blank lines) and saved a
 - Documents larger than the **Largest document** setting (default 100 MB) are skipped.
 - ZIP-based files (`.zip`, `.docx`, `.xlsx`, `.pptx`, `.epub`, `.odt`) that would expand to more than **300 MB**, contain more than 5,000 files, or are compressed suspiciously well are skipped as unsafe ("zip bombs").
 - A conversion that takes longer than **5 minutes** is stopped.
-- Conversion runs in a **sandboxed process** that can read only the document itself and can't use the network. See [Security](../SECURITY.md).
+- On the desktop, each conversion runs in its own process. On a Mac that process is **sandboxed**: it can read only the document itself and can't use the network. See [Security](../SECURITY.md).
 
 ## Plugins
 
-Plugins can add new types or take over existing ones. See the [Plugin guide](PLUGINS.md).
+On a Mac, plugins can add new types or take over existing ones. See the [Plugin guide](PLUGINS.md).

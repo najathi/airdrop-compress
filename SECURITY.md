@@ -4,7 +4,7 @@
 
 **Please don't open a public issue for security problems.**
 
-Report them privately through [GitHub's private vulnerability reporting](https://github.com/najathi/airdrop-compress/security/advisories/new), or by email to **najathi777@gmail.com** with the subject `SECURITY: AirDrop Compress`.
+Report them privately through [GitHub's private vulnerability reporting](https://github.com/najathi/airdrop-compress/security/advisories/new), or by email to **najathi777@gmail.com** with the subject `SECURITY: Dropfold`.
 
 Please include the affected version, steps to reproduce, and the impact you expect. I aim to acknowledge reports within a few working days and to fix confirmed issues as quickly as possible. You'll be credited in the release notes unless you prefer not to be.
 
@@ -12,31 +12,33 @@ Please include the affected version, steps to reproduce, and the impact you expe
 
 | Version | Supported |
 |---|---|
-| 2.1.x | ✅ (2.1.1 or later recommended) |
-| 2.0.x | Upgrade to 2.1 (it contains security fixes) |
-| 1.x | ❌ |
+| 3.x | Yes |
+| 2.x (AirDrop Compress) and older | No. Update to version 3 |
 
 ## Security model
 
-AirDrop Compress automatically processes files that other people send you. AirDrop can be set to receive from *Everyone for 10 minutes*, so incoming files are treated as **untrusted**.
+Dropfold converts files that other people send you, so it treats every file as **untrusted**.
 
 | Risk | Protection |
 |---|---|
-| Malicious documents exploiting a parser (PDF, Office, EPUB, ZIP…) | Documents are converted in a **separate sandboxed process** (`sandbox-exec`). It can read only the document and the Python runtime, write only to a private scratch folder, and has no network, no access to other apps or system services (clipboard, Apple Events), and no other programs. Conversions are stopped after 5 minutes. |
-| Zip bombs / decompression bombs | ZIP-based files are checked before unpacking (300 MB unpacked, 5,000 files, compression ratio). Images above about 178 megapixels are refused. Document size limit (default 100 MB). |
-| Symbolic links planted in the AirDrop folder | Links are never followed. |
-| Files from browsers or other apps | Only files AirDrop delivered are converted by default (macOS quarantine agent check). |
-| Overwriting or deleting files | Originals are opened read-only. Results get unique names and are moved into place atomically; nothing is overwritten. |
-| Output re-processing loops | The output folder may not be the watched folder. |
-| Gatekeeper bypass through generated files | Outputs keep the source's quarantine tag. Plugins can't create executable or launcher types (`.app`, `.command`, `.pkg`, `.webloc`, …). |
-| Malicious or compromised plugins | Plugins are off until approved; approval is bound to a SHA-256 hash of the plugin's files. They run in the same sandbox as documents, with network or program access only if the user approves those permissions. Outputs are checked against the declared types; folder and zip installs reject links and path traversal. |
-| Script injection in the app window | All data is escaped before display. Plugin manifests are strictly validated. The window has a Content-Security-Policy and loads only local files. |
-| Command injection | External programs are run with fixed absolute paths and argument lists, never through a shell. |
-| Update mechanism | The update check uses HTTPS with certificate verification, accepts only a plain version number, and only opens links to this repository on github.com. Nothing is downloaded or installed automatically. |
-| Local data exposure | Settings, history and logs are in folders only your user can read (mode 700). |
-| Secrets | The project has no API keys or credentials. The website is static and has none either. |
+| Harmful files that exploit a parser | The converters are written in Rust, which prevents most memory errors. On the desktop each file is converted in its **own process**, stopped after 5 minutes. On macOS that process is **sandboxed**: it can read only the file and system libraries, write only to a private folder, and has no network, no other programs and no access to other apps. On Android and iOS the system's app sandbox applies, and in a browser the page's. |
+| Zip bombs and huge images | Archives are checked before unpacking (300 MB unpacked, 5,000 files, compression ratio). Images above about 178 megapixels are refused. Documents have a size limit (100 MB by default). |
+| Links planted in the watched folder | Links are never followed. |
+| Overwriting or deleting files | Originals are opened for reading only. Results get unique names and never replace a file. |
+| Results that open without a warning | On macOS, results keep the "downloaded" mark of the original. |
+| Harmful plugins | Plugins run on macOS only, are off until approved, and approval is tied to a SHA-256 hash of their files. They run in the same sandbox, with network or program access only if you approve it. Results must have a declared type, and types that can run code are refused. |
+| Command injection | Other programs are started with fixed paths and argument lists, never through a shell. |
+| Updates | The check uses HTTPS, accepts only a plain version number, and opens only links to this repository. Nothing is downloaded or installed automatically. |
+| Other users of the computer | Settings, history and log are readable only by your user account on macOS and Linux, and are in your user profile on Windows. |
+| The web app | It is static, loads nothing from other sites, and has a content security policy. Files are never sent anywhere. |
+| Android | The app requests no permissions, not even internet access. Shared files must come through another app's content provider. |
 
-Known limitations and the full audit are in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
+### Known limits
+
+- **Windows and Linux have no sandbox yet.** Each file has its own process there, but that process has your user account's rights. For this reason plugins are off on both.
+- The desktop apps aren't signed with a paid certificate, so your system can't verify who made them. Compare the download with `SHA256SUMS.txt` on the release page.
+- `sandbox-exec` is deprecated by Apple, though macOS itself still relies on it. If it is missing, conversions fail instead of running without it.
+- Some of the image and document libraries are young. The separate process exists for this reason.
 
 ## Recommendations for users
 

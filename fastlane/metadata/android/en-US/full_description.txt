@@ -1,0 +1,23 @@
+Dropfold makes photos smaller and documents readable, on your phone. Nothing is uploaded: the app doesn't even have the internet permission.
+
+Choose files in the app, or share them to Dropfold from any other app.
+
+PHOTOS
+- Reads HEIC, JPEG, PNG, TIFF, GIF, BMP, WebP and AVIF
+- Saves WebP, AVIF or JPEG, or tries all three and keeps the smallest
+- Set the quality, the longest edge, or a target size such as 200 KB
+- Keep the photo's details, remove only the location, or remove everything
+- Web-friendly file names
+
+DOCUMENTS
+- PDF, Word, PowerPoint, Excel, EPUB, HTML, CSV and more become Markdown, with their headings, lists and tables
+- Code and config files are kept as they are, in a code block
+
+SIMPLE AND PRIVATE
+- Results are saved in Download/Dropfold. Your originals stay as they are
+- No account, no ads, no tracking, no permissions
+- Free and open source (MIT)
+
+Dropfold is also available for Mac, Windows, Linux and the browser.
+
+Not supported yet: scanned PDFs without text, video and audio.

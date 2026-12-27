@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.0.0 - 2026-12-27
+
+AirDrop Compress is now **Dropfold**, rewritten in Rust.
+
+### Added
+- **Windows and Linux** apps, with a system tray icon.
+- **Android app:** choose files or share them from other apps. It asks for no permissions.
+- **Web app:** converts files inside the browser, without uploading them.
+- **iPhone and iPad app** in the source code. It runs from Xcode and isn't in the App Store yet.
+- **A small panel** opens from the menu bar or tray, with status, savings, recent files and the format. The full window has every setting.
+- Intel Macs are supported by the same download.
+
+### Changed
+- Much smaller download, less memory and faster conversion. See [Performance](docs/PERFORMANCE.md).
+- Images are now converted in a separate, sandboxed process on the Mac, as documents already were.
+- Plugins run on the Python installed on your Mac (3.9 or newer), not one inside the app. Libraries that the app used to include, such as Pillow, must come with the plugin.
+- Settings, history, activity, plugins and the output folder carry over from version 2.
+
+### Security
+- Older documents (`.doc`, `.rtf`, `.odt`, `.webarchive`) are converted in the sandbox and can no longer load what they link to.
+- Compiled files hidden in a plugin's cache folder are never installed or run.
+
+### Removed
+- The background service of version 1 is no longer found and removed automatically. See [Coming from AirDrop Compress](docs/INSTALL.md#coming-from-airdrop-compress).
+
 ## 2.1.1 - 2026-10-19
 
 ### Fixed

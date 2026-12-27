@@ -1,0 +1,58 @@
+# Performance
+
+Version 2.1.1 (AirDrop Compress, written in Python) against version 3.0.0 (Dropfold, written in Rust), measured on 27 December 2026.
+
+## Size
+
+| | 2.1.1 | 3.0.0 |
+|---|---|---|
+| Mac download | 80.0 MB, Apple silicon only | 13.8 MB, Apple silicon and Intel |
+| Mac app for one processor type | 189 MB, 416 files | 16 MB, 5 files |
+
+The other version 3 downloads:
+
+| Download | Size |
+|---|---|
+| Windows installer | 8.9 MB |
+| Linux `.deb` | 11.0 MB |
+| Android, all processor types | 19.8 MB |
+| Web app, compressed, on the first visit | 4.1 MB |
+
+## Memory and start
+
+| | 2.1.1 | 3.0.0 |
+|---|---|---|
+| Idle in the menu bar | 85 MB | 13 MB |
+| Starting the command line | 0.17 s | under 0.01 s |
+
+Version 3 used 0.01 seconds of processor time in 20 idle seconds.
+
+## Converting one file
+
+From starting the command line to the finished result. Both versions wait about 0.6 seconds first, to be sure the file has fully arrived.
+
+| File | 2.1.1 | 3.0.0 | Result, 2.1.1 | Result, 3.0.0 |
+|---|---|---|---|---|
+| JPEG photo, 2.1 MB, 16 megapixels | 2.97 s, 264 MB | 1.20 s, 153 MB | 214 KB | 214 KB |
+| HEIC photo, 1.1 MB | 3.05 s, 315 MB | 1.14 s, 243 MB | 177 KB | 177 KB |
+| PNG graphic, 4.4 MB | 2.26 s, 101 MB | 0.88 s, 48 MB | 44 KB | 44 KB |
+| Word document | 3.16 s, 151 MB | 0.72 s, 11 MB | 2 KB | 2 KB |
+| RTF document | 3.22 s, 149 MB | 0.83 s, 10 MB | 2 KB | 2 KB |
+
+Images became WebP at quality 80. The memory is the peak of the largest process.
+
+## How it was measured
+
+- One Mac with Apple silicon, both apps in their packaged release form, in turn, three runs each. The tables show the middle value.
+- Time and peak memory: `/usr/bin/time -l <app> scan`, with one file in an empty folder and a new profile.
+- Idle memory: the *physical footprint* that macOS reports (`footprint`), which is also what Activity Monitor shows. Version 2.1.1 had been running for a day; version 3 for 26 seconds.
+
+To repeat it with your own files:
+
+```bash
+mkdir -p /tmp/perf/in && cp photo.jpg /tmp/perf/in/
+DROPFOLD_HOME=/tmp/perf/home DROPFOLD_WATCH=/tmp/perf/in \
+  /usr/bin/time -l /Applications/Dropfold.app/Contents/MacOS/dropfold scan
+```
+
+Your results depend on your computer and files.

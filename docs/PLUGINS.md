@@ -1,6 +1,8 @@
-# Writing plugins for AirDrop Compress
+# Writing plugins for Dropfold
 
-A plugin adds support for a file type, or replaces how an existing type is converted. When a file you receive matches one of the plugin's file types, AirDrop Compress hands it to the plugin. The plugin writes its results, and the app saves them to the output folder next to the built-in conversions.
+Plugins run on macOS only. They need Python 3.9 or newer on the Mac: from python.org, Homebrew, Apple's Command Line Tools or Xcode.
+
+A plugin adds support for a file type, or replaces how an existing type is converted. When a file you receive matches one of the plugin's file types, Dropfold hands it to the plugin. The plugin writes its results, and the app saves them to the output folder next to the built-in conversions.
 
 Plugins are written in Python. They run in a sandbox and can only do what the user approved.
 
@@ -53,11 +55,10 @@ def process(ctx):
 Check the plugin, then install it:
 
 ```bash
-python -m airdrop_compress plugin validate my-plugin        # from a source checkout
-"/Applications/AirDrop Compress.app/Contents/MacOS/AirDrop Compress" plugin validate my-plugin
+/Applications/Dropfold.app/Contents/MacOS/Dropfold plugin validate my-plugin
 ```
 
-In the app, go to **Plugins → Install from folder…** (or **Install plugin…** for a `.zip` of the folder). Then turn the plugin on and approve it.
+In the app, go to **Plugins → Install a folder…** (or **Install a zip…**). Then turn the plugin on and approve it.
 
 A complete working example is in [`examples/plugins/svg-minify`](../examples/plugins/svg-minify).
 
@@ -69,7 +70,7 @@ A complete working example is in [`examples/plugins/svg-minify`](../examples/plu
 | `name` | yes | Shown in the app. |
 | `version` | yes | Your plugin's version, `MAJOR.MINOR.PATCH`. |
 | `api_version` | yes | The plugin API you target. The current API is **1**. |
-| `min_app_version` | yes | The oldest AirDrop Compress version your plugin works with, e.g. `"2.0.0"`. |
+| `min_app_version` | yes | The oldest Dropfold (or Dropfold) version your plugin works with, e.g. `"2.0.0"`. |
 | `entry` | yes | The Python file that defines `process(ctx)`, relative to the plugin folder. |
 | `file_types` | yes | Extensions the plugin handles, lowercase with a dot: `[".svg"]`. |
 | `outputs` | yes | Extensions the plugin may create. Any other type is rejected. Types that can run code or open other apps when double-clicked (`.app`, `.command`, `.sh`, `.pkg`, `.dmg`, `.scpt`, `.workflow`, `.jar`, `.webloc`, `.fileloc`, …) aren't allowed. |
@@ -80,7 +81,7 @@ A complete working example is in [`examples/plugins/svg-minify`](../examples/plu
 
 ## The `ctx` object
 
-`process(ctx)` receives a `PluginContext` (see `airdrop_compress/plugins/api.py`):
+`process(ctx)` receives a `PluginContext` (see `crates/engine/src/plugins/api.py`):
 
 | Member | Description |
 |---|---|
@@ -116,7 +117,7 @@ By default a plugin can:
 
 - read the file it's converting, and files inside its own folder;
 - write files to its private output folder (through `ctx.output`);
-- use the Python standard library and the libraries bundled with the app (Pillow, pillow-heif and others).
+- use the Python standard library.
 
 Everything else is blocked by the macOS sandbox. The sandbox is an allowlist: only the system libraries, the Python runtime, the input file, the plugin's folder and its scratch folder are readable. That means a plugin can't:
 
@@ -136,7 +137,7 @@ Users approve these permissions when they turn the plugin on. File access can't 
 ## Security model
 
 - **Off by default.** An installed plugin does nothing until the user turns it on and approves its permissions.
-- **Approval is tied to the code.** The app stores a SHA-256 hash of every file in the plugin folder when the user approves it. If any file changes, through an update or tampering, the plugin shows **Changed – approve again** and doesn't run. The hash is checked again right before each run.
+- **Approval is tied to the code.** The app stores a SHA-256 hash of every file in the plugin folder when the user approves it. If any file changes, through an update or tampering, the plugin turns off until it is approved again. The hash is checked again right before each run.
 - **Sandboxed process.** Each file is processed in a separate process started with `sandbox-exec` and a profile generated for that run. If the sandbox isn't available, plugins don't run at all.
 - **Checked outputs.** Output names must be simple and must use a declared type. Symlinks are rejected, at most 20 outputs are allowed, and the app moves the files into place itself. A plugin can't overwrite or delete anything.
 - **Limits.** Per-file timeout, plugin folders up to 50 MB, and installs (folder or zip) are refused if they contain links or path traversal.
@@ -148,19 +149,19 @@ Users approve these permissions when they turn the plugin on. File access can't 
 
 - Bump `version` when you release. Users have to re-approve after an update, because the hash changes.
 - The app refuses plugins whose `api_version` it doesn't support, or whose `min_app_version` is newer than the app. The plugin card explains why.
-- API 1 is stable for all 2.x releases. A breaking change would introduce `api_version: 2`, and the app would keep supporting version 1 for at least one major release.
-- Only import from `airdrop_compress.plugins.api`. Everything else in `airdrop_compress` is internal and may change.
+- API 1 works in versions 2 and 3. A breaking change would introduce `api_version: 2`, and the app would keep supporting version 1 for at least one major release.
+- Plugins that imported Pillow or another library that version 2 bundled must now bring it along, see below.
 
 ## Dependencies
 
-Plugins run on the Python bundled in the app, so only the standard library and the app's bundled libraries are available. To use something else:
+Plugins run on the user's own Python, and only its standard library is available. To use something else:
 
 - vendor pure-Python packages into your plugin folder (it's on `sys.path`), or
 - call an external program with the `subprocess` permission, and tell users to install it.
 
 ## Distributing
 
-Zip the plugin folder (the zip may contain the folder itself or just its contents) and share the `.zip`. Users install it with **Plugins → Install plugin…**. Installing a plugin with the same `id` asks before replacing it.
+Zip the plugin folder (the zip may contain the folder itself or just its contents) and share the `.zip`. Users install it with **Plugins → Install a zip…**. Installing a plugin with the same `id` asks before replacing it.
 
 ## Testing tips
 
@@ -168,8 +169,8 @@ Zip the plugin folder (the zip may contain the folder itself or just its content
 - Run the app from source with a temporary profile, so your real settings stay untouched:
 
   ```bash
-  AIRDROP_COMPRESS_HOME=/tmp/adc-dev AIRDROP_DIR=/tmp/adc-inbox python -m airdrop_compress gui
+  DROPFOLD_HOME=/tmp/dropfold DROPFOLD_WATCH=/tmp/dropfold-inbox cargo run -p dropfold
   ```
 
-  Copy your plugin into `/tmp/adc-dev/plugins/`, turn it on, then drop files onto the dashboard.
-- `tests/test_plugins.py` shows how to test plugins with pytest, including the sandbox.
+  Install your plugin there, turn it on, then drop files on the window.
+- `crates/engine/tests/plugins.rs` tests plugins in the real sandbox.

@@ -28,8 +28,17 @@ OUT = ROOT / "_site"
 REPO = "najathi/airdrop-compress"
 REPO_URL = f"https://github.com/{REPO}"
 SITE_URL = (os.environ.get("SITE_URL") or "https://najathi.github.io/airdrop-compress/").rstrip("/") + "/"
-DMG_URL = f"{REPO_URL}/releases/latest/download/AirDrop-Compress-arm64.dmg"
-VERSION = re.search(r'__version__ = "([^"]+)"', (ROOT / "airdrop_compress/__init__.py").read_text()).group(1)
+DOWNLOADS = f"{REPO_URL}/releases/latest/download/"
+# Placeholder in the landing page, and the release file it links to.
+FILES = {
+    "MAC_URL": "Dropfold-macOS-universal.dmg",
+    "WINDOWS_URL": "Dropfold-Windows-x64-Setup.exe",
+    "WINDOWS_PORTABLE_URL": "Dropfold-Windows-x64-Portable.zip",
+    "LINUX_DEB_URL": "Dropfold-Linux-x64.deb",
+    "LINUX_TAR_URL": "Dropfold-Linux-x64.tar.gz",
+    "ANDROID_URL": "Dropfold-Android.apk",
+}
+VERSION = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M).group(1)
 
 # (source file, slug, nav title, group)
 PAGES = [
@@ -44,7 +53,8 @@ PAGES = [
     ("docs/RELEASING.md", "releasing", "Building & releasing", "Developers"),
     ("docs/DEPLOYMENT.md", "deployment", "Website deployment", "Developers"),
     ("SECURITY.md", "security", "Security policy", "Project"),
-    ("docs/SECURITY_AUDIT.md", "security_audit", "Security audit", "Project"),
+    ("docs/PRIVACY.md", "privacy", "Privacy", "Project"),
+    ("docs/PERFORMANCE.md", "performance", "Performance", "Project"),
     ("CHANGELOG.md", "changelog", "Changelog", "Project"),
 ]
 SOURCE_TO_SLUG = {src: slug for src, slug, _, _ in PAGES}
@@ -52,8 +62,8 @@ EXCLUDE = {"build.py", "tools", "docs_template.html", "__pycache__", ".DS_Store"
 
 
 def fill(text: str, **extra: str) -> str:
-    values = {"SITE_URL": SITE_URL, "VERSION": VERSION, "DMG_URL": DMG_URL,
-              "RELEASES_URL": f"{REPO_URL}/releases", "SITE_PATH": urlsplit(SITE_URL).path, **extra}
+    values = {"SITE_URL": SITE_URL, "VERSION": VERSION, "RELEASES_URL": f"{REPO_URL}/releases",
+              **{name: DOWNLOADS + file for name, file in FILES.items()}, "SITE_PATH": urlsplit(SITE_URL).path, **extra}
     return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: values.get(m.group(1), m.group(0)), text)
 
 
@@ -126,11 +136,11 @@ def build_docs(template: str) -> list[str]:
         groups.setdefault(group, []).append(
             f'<a class="support-card" href="{slug}.html"><h3>{html.escape(title)}</h3><p>{blurb}</p></a>')
     content = ("<h1>Documentation</h1><p class=\"lead\">Everything about installing, using and extending "
-               "AirDrop Compress.</p>" + "".join(
+               "Dropfold.</p>" + "".join(
                    f"<h2>{html.escape(g)}</h2><div class=\"docs-cards\">{''.join(cards)}</div>"
                    for g, cards in groups.items()))
     page = fill(template, TITLE="Documentation", NAV=docs_nav("index"), CONTENT=content,
-                DESCRIPTION="Install, user guide, supported formats, troubleshooting, FAQ and developer documentation for AirDrop Compress.",
+                DESCRIPTION="Install, user guide, supported formats, troubleshooting, FAQ and developer documentation for Dropfold.",
                 CANONICAL=f"{SITE_URL}docs/", EDIT_URL=f"{REPO_URL}/tree/main/docs")
     (OUT / "docs" / "index.html").write_text(page)
     return ["docs/"] + urls
@@ -139,10 +149,10 @@ def build_docs(template: str) -> list[str]:
 def json_ld(index_html: str) -> str:
     app = {
         "@context": "https://schema.org", "@type": "SoftwareApplication",
-        "name": "AirDrop Compress", "operatingSystem": "macOS 12 or later",
+        "name": "Dropfold", "operatingSystem": "macOS 12+, Windows 10+, Linux, Android 10+",
         "applicationCategory": "UtilitiesApplication", "softwareVersion": VERSION,
-        "description": "Automatically converts photos and documents received via AirDrop into compressed WebP, AVIF or JPEG images and Markdown.",
-        "url": SITE_URL, "downloadUrl": DMG_URL, "image": f"{SITE_URL}assets/img/og-image.png",
+        "description": "Converts new photos into small WebP, AVIF or JPEG images and documents into Markdown, on your own device.",
+        "url": SITE_URL, "downloadUrl": f"{SITE_URL}#download", "image": f"{SITE_URL}assets/img/og-image.png",
         "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "author": {"@type": "Person", "name": "Najathi", "url": "https://github.com/najathi",
@@ -166,11 +176,12 @@ def main() -> None:
 
     index = (OUT / "index.html").read_text()
     (OUT / "index.html").write_text(fill(index, JSONLD=json_ld(index)))
-    for page in ("404.html",):
-        if (OUT / page).exists():
-            (OUT / page).write_text(fill((OUT / page).read_text()))
+    for page in ("404.html", "app/index.html"):
+        (OUT / page).write_text(fill((OUT / page).read_text()))
+    if not (OUT / "app/dropfold_web_bg.wasm").exists():
+        raise SystemExit("The web app's converter is missing. Build it first: crates/web/build.sh")
 
-    urls = [""] + build_docs((SITE / "docs_template.html").read_text())
+    urls = ["", "app/"] + build_docs((SITE / "docs_template.html").read_text())
     today = date.today().isoformat()
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
