@@ -6,7 +6,7 @@ Version 2.1.1 (AirDrop Compress, written in Python) against version 3.0.0 (Dropf
 
 | | 2.1.1 | 3.0.0 |
 |---|---|---|
-| Mac download | 80.0 MB, Apple silicon only | 13.8 MB, Apple silicon and Intel |
+| Mac download | 80.0 MB, Apple silicon only | 14.0 MB, Apple silicon and Intel |
 | Mac app for one processor type | 189 MB, 416 files | 16 MB, 5 files |
 
 The other version 3 downloads:
