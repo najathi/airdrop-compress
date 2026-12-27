@@ -224,6 +224,14 @@ fn refuses_damaged_and_oversized_files() {
     for bytes in [&b"not an image"[..], &[], &photo[..photo.len() / 2]] {
         assert!(matches!(convert(bytes, "png", &Images::default()), Err(ImageError::Damaged(_))));
     }
+    // Its preview is complete, but the picture itself is cut off.
+    let photo = jpeg_with_exif(&picture(200, 200, 255), [exif(1), vec![0xff, 0xd9]].concat());
+    assert!(convert(&photo, "jpg", &Images::default()).is_ok());
+    let with_more_behind = [&photo[..], b"motion photo"].concat();
+    assert!(convert(&with_more_behind, "jpg", &Images::default()).is_ok());
+    for end in [photo.len() * 9 / 10, photo.len() - 2] {
+        assert!(matches!(convert(&photo[..end], "jpg", &Images::default()), Err(ImageError::Damaged(_))));
+    }
     let mut huge = file(&picture(8, 8, 255), ImageFormat::Bmp);
     huge[18..22].copy_from_slice(&60_000i32.to_le_bytes());
     huge[22..26].copy_from_slice(&60_000i32.to_le_bytes());

@@ -129,6 +129,27 @@ fn check_size(width: u32, height: u32) -> Result<()> {
     if u64::from(width) * u64::from(height) > MAX_PIXELS { Err(ImageError::TooLarge) } else { Ok(()) }
 }
 
+/// Whether a JPEG's picture data reaches its end. The decoder fills whatever is missing with
+/// grey, so a file that was cut off would otherwise look like a success.
+fn is_complete_jpeg(bytes: &[u8]) -> bool {
+    let mut at = 2;
+    while let Some(&[first, marker]) = bytes.get(at..at + 2) {
+        match (first, marker) {
+            (0xff, 0xd9) => return true,
+            // Fill bytes, and the escapes and restarts inside picture data.
+            (0xff, 0xff) => at += 1,
+            (0xff, 0x00 | 0x01 | 0xd0..=0xd7) => at += 2,
+            (0xff, _) => match bytes.get(at + 2..at + 4) {
+                // Every other marker starts with its length, so a thumbnail's end is passed over.
+                Some(length) => at += 2 + usize::from(u16::from_be_bytes([length[0], length[1]])).max(2),
+                None => return false,
+            },
+            _ => at += 1,
+        }
+    }
+    false
+}
+
 /// Reads an image upright, with its colour profile and metadata.
 fn decode(bytes: &[u8]) -> Result<Decoded> {
     // ISO base media files (HEIC, HEIF, AVIF) start with an `ftyp` box.
@@ -136,6 +157,9 @@ fn decode(bytes: &[u8]) -> Result<Decoded> {
         return decode_heif(bytes);
     }
     let reader = image::ImageReader::new(Cursor::new(bytes)).with_guessed_format().map_err(damaged)?;
+    if reader.format() == Some(ImageFormat::Jpeg) && !is_complete_jpeg(bytes) {
+        return Err(damaged("the file ends too early"));
+    }
     let mut decoder = reader.into_decoder().map_err(damaged)?;
     let (width, height) = decoder.dimensions();
     check_size(width, height)?;
