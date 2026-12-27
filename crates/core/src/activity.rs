@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, VecDeque};
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -89,6 +89,9 @@ struct Saved {
 pub struct Activity {
     path: PathBuf,
     state: Mutex<State>,
+    /// Held while saving, so an older state never replaces a newer one. The date of the last save
+    /// tells whether another process has written the file since.
+    saved: Mutex<Option<SystemTime>>,
 }
 
 fn now() -> f64 {
@@ -106,8 +109,38 @@ fn today() -> String {
 
 impl Activity {
     pub fn load(path: PathBuf) -> Self {
+        let saved = Mutex::new(Self::modified(&path));
+        Self { state: Mutex::new(Self::read(&path)), saved, path }
+    }
+
+    fn modified(path: &Path) -> Option<SystemTime> {
+        std::fs::metadata(path).and_then(|m| m.modified()).ok()
+    }
+
+    /// Takes over what another process saved. Only for when nothing is being converted.
+    pub fn reload(&self) {
+        let mut saved = self.saved.lock().unwrap_or_else(PoisonError::into_inner);
+        let modified = Self::modified(&self.path);
+        if modified.is_none() || modified == *saved {
+            return;
+        }
+        *saved = modified;
+        let mut state = self.state();
+        let revision = state.revision + 1;
+        *state = State { revision, ..Self::read(&self.path) };
+    }
+
+    fn save(&self) -> io::Result<()> {
+        let mut saved = self.saved.lock().unwrap_or_else(PoisonError::into_inner);
+        let data = Self::to_json(&self.state())?;
+        storage::write_atomic(&self.path, &data)?;
+        *saved = Self::modified(&self.path);
+        Ok(())
+    }
+
+    fn read(path: &Path) -> State {
         let saved: Saved =
-            std::fs::read(&path).ok().and_then(|data| serde_json::from_slice(&data).ok()).unwrap_or_default();
+            std::fs::read(path).ok().and_then(|data| serde_json::from_slice(&data).ok()).unwrap_or_default();
         let mut state = State { days: saved.days, ..State::default() };
         // One unreadable entry doesn't cost the others.
         let items = saved.items.into_iter().filter_map(|v| serde_json::from_value::<Item>(v).ok());
@@ -116,7 +149,7 @@ impl Activity {
             item.id = state.last_id;
             state.items.push_front(item);
         }
-        Self { path, state: Mutex::new(state) }
+        state
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -135,8 +168,15 @@ impl Activity {
         id
     }
 
+    /// Removes an entry that will be started again later.
+    pub fn forget(&self, id: u64) {
+        let mut state = self.state();
+        state.items.retain(|i| i.id != id);
+        state.revision += 1;
+    }
+
     pub fn update(&self, id: u64, change: impl FnOnce(&mut Item)) -> io::Result<()> {
-        let saved = {
+        {
             let mut state = self.state();
             state.revision += 1;
             let Some(item) = state.items.iter_mut().find(|i| i.id == id) else { return Ok(()) };
@@ -161,9 +201,8 @@ impl Activity {
             while state.days.len() > KEEP_DAYS {
                 state.days.pop_first();
             }
-            Self::to_json(&state)?
-        };
-        storage::write_atomic(&self.path, &saved)
+        }
+        self.save()
     }
 
     fn to_json(state: &State) -> io::Result<Vec<u8>> {
@@ -197,14 +236,13 @@ impl Activity {
     }
 
     pub fn clear(&self) -> io::Result<()> {
-        let saved = {
+        {
             let mut state = self.state();
             state.items.clear();
             state.days.clear();
             state.revision += 1;
-            Self::to_json(&state)?
-        };
-        storage::write_atomic(&self.path, &saved)
+        }
+        self.save()
     }
 }
 

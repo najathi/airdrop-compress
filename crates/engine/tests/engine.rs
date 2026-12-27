@@ -150,6 +150,70 @@ fn pause_means_paused() {
 }
 
 #[test]
+fn changed_settings_and_pauses_lose_no_files() {
+    let s = setup();
+    s.engine.update_settings(&json!({"general": {"workers": 1}})).unwrap();
+    s.start();
+    let names: Vec<_> = (0..12).map(|n| format!("p{n}.png")).collect();
+    for (n, name) in names.iter().enumerate() {
+        fs::write(s.watch.join(name), png(20 + n as u8)).unwrap();
+    }
+    s.finished("p0.png");
+    s.engine.update_settings(&json!({"general": {"workers": 2}})).unwrap();
+    s.engine.set_paused(true).unwrap();
+    assert!(names.iter().any(|n| s.item(n).is_none()), "nothing was left to continue with");
+    s.engine.set_paused(false).unwrap();
+    for name in &names {
+        assert_eq!(s.finished(name).status, Status::Done, "{name}");
+    }
+    assert_eq!(s.engine.activity.recent(99).len(), names.len());
+}
+
+#[test]
+fn files_that_arrive_while_a_setting_changes_are_new() {
+    let s = setup();
+    s.start();
+    for n in 0..3u8 {
+        fs::write(s.watch.join(format!("a{n}.png")), png(60 + n)).unwrap();
+        s.engine.update_settings(&json!({"general": {"workers": n + 1}})).unwrap();
+    }
+    (0..3).for_each(|n| assert_eq!(s.finished(&format!("a{n}.png")).status, Status::Done));
+}
+
+#[test]
+fn settings_from_another_copy_are_kept() {
+    let s = setup();
+    let other = Engine::new(Paths::in_folder(s.root.path().join("data")), "unused".into());
+    other.update_settings(&json!({"images": {"webp_quality": 55}})).unwrap();
+    s.engine.update_settings(&json!({"documents": {"max_size_mb": 7}})).unwrap();
+    let settings = s.engine.settings();
+    assert_eq!((settings.images.webp_quality, settings.documents.max_size_mb), (55, 7));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn older_documents_convert_without_loading_what_they_link_to() {
+    let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    server.set_nonblocking(true).unwrap();
+    let s = setup();
+    let page = format!("<h1>Report</h1><p>Text</p><img src='http://{}/x.png'>", server.local_addr().unwrap());
+    let html = s.source("page.html", page.as_bytes());
+    s.start();
+    for kind in ["webarchive", "rtf", "doc", "odt"] {
+        let file = s.root.path().join(format!("old-{kind}.{kind}"));
+        let mut command = std::process::Command::new("/usr/bin/textutil");
+        assert!(
+            command.args(["-noload", "-convert", kind, "-output"]).arg(&file).arg(&html).status().unwrap().success()
+        );
+        assert_eq!(s.engine.convert(&[file]), 1);
+        let item = s.finished(&format!("old-{kind}.{kind}"));
+        assert_eq!(item.status, Status::Done, "{}", item.message);
+        assert!(fs::read_to_string(s.out.join(&item.outputs[0])).unwrap().contains("Report"));
+    }
+    assert!(server.accept().is_err(), "a document made a network request");
+}
+
+#[test]
 fn only_one_copy_converts() {
     let s = setup();
     s.start();

@@ -72,12 +72,13 @@ class Work(application: Application) : AndroidViewModel(application) {
         State.Done(data.size, Converter.run(name, data, options).map(::save))
     } catch (e: ConversionError) {
         State.Failed(e.message.orEmpty())
-    } catch (_: IOException) {
-        State.Failed("The file couldn't be read or saved")
     } catch (_: SecurityException) {
         State.Failed("The other app didn't allow reading this file")
     } catch (_: OutOfMemoryError) {
         State.Failed("The file is too large for this phone")
+    } catch (_: Exception) {
+        // Another app's file provider can throw anything; the other files still convert.
+        State.Failed("The file couldn't be read or saved")
     }
 
     private fun nameOf(file: Uri): String {
@@ -85,12 +86,17 @@ class Work(application: Application) : AndroidViewModel(application) {
             resolver.query(file, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                 if (it.moveToFirst()) it.getString(0) else null
             }
-        } catch (_: SecurityException) {
+        } catch (_: Exception) {
             null
         } ?: file.lastPathSegment ?: "file"
         if ('.' in name) return name
         // Some apps share files without an ending.
-        val ending = MimeTypeMap.getSingleton().getExtensionFromMimeType(resolver.getType(file))
+        val type = try {
+            resolver.getType(file)
+        } catch (_: Exception) {
+            null
+        }
+        val ending = MimeTypeMap.getSingleton().getExtensionFromMimeType(type)
         return if (ending == null) name else "$name.$ending"
     }
 
@@ -109,7 +115,7 @@ class Work(application: Application) : AndroidViewModel(application) {
             values.clear()
             values.put(MediaStore.Downloads.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             resolver.delete(uri, null, null)
             throw e
         }

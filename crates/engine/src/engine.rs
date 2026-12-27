@@ -71,6 +71,7 @@ pub struct Engine {
     state: Mutex<State>,
     session: Mutex<Option<Running>>,
     started_before: Mutex<bool>,
+    left: Mutex<Option<Left>>,
     changed: OnceLock<Listener>,
     report: OnceLock<Reporter>,
     this: Weak<Self>,
@@ -124,8 +125,18 @@ struct Job {
     chosen: bool,
 }
 
+/// What a session leaves for the next one, so a changed setting or a pause loses no files.
+struct Left {
+    watch: PathBuf,
+    work: Work,
+    /// Only a setting changed, so files that arrive in between are new. After a pause they aren't.
+    seamless: bool,
+}
+
 #[derive(Default)]
 struct Work {
+    /// The files that were already here are known.
+    ready: bool,
     queue: VecDeque<Job>,
     /// Queued or being converted.
     pending: HashSet<PathBuf>,
@@ -246,6 +257,7 @@ impl Engine {
             state: Mutex::new(State::Stopped),
             session: Mutex::default(),
             started_before: Mutex::new(false),
+            left: Mutex::default(),
             changed: OnceLock::new(),
             report: OnceLock::new(),
             this: this.clone(),
@@ -307,6 +319,9 @@ impl Engine {
         if slot.as_ref().is_some_and(|r| !r.thread.is_finished()) {
             return;
         }
+        if let Some(ended) = slot.take() {
+            self.keep(&ended.session, false);
+        }
         let Some(engine) = self.this.upgrade() else { return };
         let session = Arc::new(self.new_session());
         let for_thread = session.clone();
@@ -318,15 +333,57 @@ impl Engine {
 
     /// Stops watching and waits for conversions in progress.
     pub fn stop(&self) {
+        self.end_session(false);
+    }
+
+    fn end_session(&self, seamless: bool) {
         let running = lock(&self.session).take();
         if let Some(Running { session, thread }) = running {
             session.end();
             if thread.join().is_err() {
                 log::error!("The watcher stopped unexpectedly");
             }
+            self.keep(&session, seamless);
         }
         let paused = self.settings().general.paused;
         self.set_state(if paused { State::Paused } else { State::Stopped });
+    }
+
+    fn keep(&self, session: &Session, seamless: bool) {
+        let mut work = std::mem::take(&mut *lock(&session.work));
+        let mut left = lock(&self.left);
+        if work.ready {
+            *left = Some(Left { watch: session.watch.clone(), work, seamless });
+        } else if !work.queue.is_empty() {
+            // It never got as far as watching, so only files the user chose are waiting.
+            let new = || Left { watch: session.watch.clone(), work: Work::default(), seamless: false };
+            left.get_or_insert_with(new).work.queue.append(&mut work.queue);
+        }
+    }
+
+    /// Continues where the previous session ended.
+    fn take_over(&self, session: &Session, since: SystemTime) {
+        let left = lock(&self.left).take();
+        let (same, seamless) = left
+            .as_ref()
+            .map_or((false, false), |l| (l.watch == session.watch, l.watch == session.watch && l.seamless));
+        let before = if seamless { HashMap::new() } else { files_before(&session.watch, since) };
+        let queue = {
+            let mut work = lock(&session.work);
+            work.ready = true;
+            work.old = before;
+            let Some(mut left) = left else { return };
+            if seamless {
+                work.old = std::mem::take(&mut left.work.old);
+                work.seen = std::mem::take(&mut left.work.seen);
+                work.unsupported = std::mem::take(&mut left.work.unsupported);
+            }
+            left.work.queue
+        };
+        for job in queue.into_iter().filter(|j| same || j.chosen) {
+            lock(&session.work).old.remove(&job.path);
+            session.enqueue(&job.path, job.chosen);
+        }
     }
 
     pub fn set_paused(&self, paused: bool) -> Result<(), SaveError> {
@@ -346,7 +403,7 @@ impl Engine {
             |g: &dropfold_core::settings::General| (g.watch_folder.clone(), g.output_folder.clone(), g.workers);
         let running = lock(&self.session).is_some();
         if a.paused != b.paused || (running && folders(a) != folders(b)) {
-            self.stop();
+            self.end_session(!b.paused && !a.paused);
             self.start();
         }
         self.notify_change();
@@ -529,7 +586,9 @@ impl Engine {
         if !self.wait_for_access(session)? {
             return Ok(());
         }
-        lock(&session.work).old = files_before(&session.watch, since);
+        // Another copy may have converted files in the meantime.
+        self.activity.reload();
+        self.take_over(session, since);
         self.prepare_output(session)?;
 
         let (engine, for_events) = (self.this.clone(), Arc::downgrade(session));
@@ -741,7 +800,11 @@ impl Engine {
             Ready::Gone => return self.end_item(id, Status::Skipped, "Removed before it could be converted"),
             Ready::Empty => return self.end_item(id, Status::Skipped, "The file is empty"),
             Ready::NeverFinished => return self.end_item(id, Status::Skipped, "Never finished copying"),
-            Ready::Stopped => return self.end_item(id, Status::Skipped, "Stopped before it was converted"),
+            Ready::Stopped => {
+                self.activity.forget(id);
+                lock(&session.work).queue.push_front(Job { path: path.clone(), chosen: job.chosen });
+                return self.notify_change();
+            }
         };
         if settings.general.skip_web_downloads
             && !job.chosen
@@ -889,9 +952,8 @@ fn wait_until_complete(session: &Session, path: &Path) -> Ready {
             (last, since) = (now, Instant::now());
         }
         // A file that hasn't changed for a while needs no further waiting.
-        let age = meta.modified().ok().and_then(|_| platform::arrived(&meta)).and_then(|t| t.elapsed().ok());
-        let settled = since.elapsed().max(age.unwrap_or_default());
-        if meta.len() > 0 && settled >= SETTLED {
+        let settled = since.elapsed().max(platform::unchanged_for(&meta).unwrap_or_default());
+        if meta.len() > 0 && settled >= SETTLED && !platform::being_written(path) {
             return Ready::Yes(meta);
         }
         if meta.len() == 0 && settled >= STILL_EMPTY {
@@ -909,12 +971,24 @@ fn wait_until_complete(session: &Session, path: &Path) -> Ready {
 /// Moves results to the output folder under names nobody uses: `IMG_1.HEIC` and `IMG_1.JPG`
 /// become `IMG_1.webp` and `IMG_1-1.webp`.
 fn place(session: &Session, stem: &str, made: &[worker::Made]) -> io::Result<Vec<String>> {
-    let longest = made.iter().map(|m| m.suffix.as_str()).max_by_key(|s| s.len()).unwrap_or_default();
+    // A plugin may give two files the same ending, and many disks ignore upper and lower case.
+    let mut suffixes: Vec<String> = Vec::new();
+    for made in made {
+        let (start, extension) = made.suffix.rsplit_once('.').unwrap_or((&made.suffix, ""));
+        let mut suffix = made.suffix.clone();
+        let mut n = 2;
+        while suffixes.iter().any(|s| s.eq_ignore_ascii_case(&suffix)) {
+            suffix = format!("{start}-{n}.{extension}");
+            n += 1;
+        }
+        suffixes.push(suffix);
+    }
+    let longest = suffixes.iter().max_by_key(|s| s.len()).map_or("", String::as_str);
     let stem = fit_name(stem, &format!("-9999{longest}"));
     let _one_at_a_time = lock(&session.placing);
     let names = (0u32..)
         .map(|n| if n == 0 { stem.clone() } else { format!("{stem}-{n}") })
-        .map(|s| made.iter().map(|m| format!("{s}{}", m.suffix)).collect::<Vec<_>>())
+        .map(|s| suffixes.iter().map(|suffix| format!("{s}{suffix}")).collect::<Vec<_>>())
         .find(|names| names.iter().all(|n| fs::symlink_metadata(session.output.join(n)).is_err()))
         .ok_or_else(|| io::Error::other("no free file name"))?;
     for (made, name) in made.iter().zip(&names) {

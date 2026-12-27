@@ -17,6 +17,8 @@ pub fn home() -> PathBuf {
     env::home_dir().unwrap_or_else(|| PathBuf::from("."))
 }
 
+const HOME_VARIABLES: [&str; 2] = ["DROPFOLD_HOME", "AIRDROP_COMPRESS_HOME"];
+
 fn variable(names: &[&str]) -> Option<PathBuf> {
     names.iter().find_map(|n| env::var_os(n).filter(|v| !v.is_empty())).map(PathBuf::from)
 }
@@ -28,7 +30,7 @@ impl Paths {
 
     /// `DROPFOLD_HOME` moves everything elsewhere; version 2's name for it still works.
     pub fn standard() -> Self {
-        if let Some(folder) = variable(&["DROPFOLD_HOME", "AIRDROP_COMPRESS_HOME"]) {
+        if let Some(folder) = variable(&HOME_VARIABLES) {
             return Self::in_folder(folder);
         }
         if cfg!(target_os = "macos") {
@@ -70,6 +72,28 @@ impl Paths {
 
     pub fn log_file(&self) -> PathBuf {
         self.logs.join("airdrop-compress.log")
+    }
+
+    /// Deletes everything the app keeps. In a folder the user chose for it, only the app's own
+    /// files.
+    pub fn remove_all(&self) -> io::Result<()> {
+        let gone = |result: io::Result<()>| {
+            result.or_else(|e| if e.kind() == io::ErrorKind::NotFound { Ok(()) } else { Err(e) })
+        };
+        if variable(&HOME_VARIABLES).is_none() {
+            gone(fs::remove_dir_all(&self.support))?;
+            return gone(fs::remove_dir_all(&self.logs));
+        }
+        gone(fs::remove_dir_all(self.plugins()))?;
+        let (settings, history) = (self.settings(), self.history());
+        let locks = [settings.with_extension("lock"), history.with_extension("lock")];
+        for file in [settings, history, self.activity(), self.engine_lock(), self.log_file()].iter().chain(&locks) {
+            gone(fs::remove_file(file))?;
+        }
+        // These stay if anything else is in them.
+        let _ = fs::remove_dir(&self.logs);
+        let _ = fs::remove_dir(&self.support);
+        Ok(())
     }
 
     /// Creates the folders, readable only by this user: they hold the names of received files.

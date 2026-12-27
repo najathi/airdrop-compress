@@ -13,6 +13,7 @@
 mod manifest;
 
 use std::collections::BTreeMap;
+use std::ffi::OsStr;
 use std::fs;
 use std::io::{self, Read};
 use std::path::{Component, Path, PathBuf};
@@ -176,7 +177,9 @@ impl Plugin {
         let allowed = |p: &str| manifest.permissions.iter().any(|m| m == p);
         let mut command =
             sandbox::plugin(python, source, &self.folder, scratch, allowed("network"), allowed("subprocess"));
-        command.args(["-s", "-B"]).arg(host.join("host.py")).current_dir(scratch).env_clear();
+        // Compiled files beside the plugin aren't part of what the user approved: look elsewhere.
+        let cache = format!("pycache_prefix={}", scratch.join("pycache").display());
+        command.args(["-s", "-B", "-X", &cache]).arg(host.join("host.py")).current_dir(scratch).env_clear();
         command.env("PATH", "/usr/bin:/bin:/usr/sbin:/sbin").env("LANG", "en_US.UTF-8");
         command.env("HOME", scratch).env("TMPDIR", scratch);
         let log = scratch.join("plugin.log");
@@ -250,6 +253,11 @@ fn check_outputs(manifest: &Manifest, folder: &Path, outputs: &Value) -> Result<
     if made.is_empty() { Err(ConvertError::Skip(format!("{name} made no files"))) } else { Ok(made) }
 }
 
+/// Not part of a plugin, so never installed, approved or run.
+fn is_ignored(name: &OsStr) -> bool {
+    ["__pycache__", ".DS_Store", ".git"].iter().any(|ignored| name == *ignored)
+}
+
 /// Every file in a folder, by path relative to it. Refuses links: they could reach other files.
 fn files(folder: &Path) -> Result<BTreeMap<PathBuf, PathBuf>, String> {
     let mut files = BTreeMap::new();
@@ -259,7 +267,7 @@ fn files(folder: &Path) -> Result<BTreeMap<PathBuf, PathBuf>, String> {
             let entry = entry.map_err(|e| e.to_string())?;
             let (kind, path) = (entry.file_type().map_err(|e| e.to_string())?, entry.path());
             let name = entry.file_name();
-            if ["__pycache__", ".DS_Store", ".git"].iter().any(|skipped| name == *skipped) {
+            if is_ignored(&name) {
                 continue;
             }
             if kind.is_symlink() {
@@ -371,6 +379,9 @@ impl Plugins {
         let staging = tempfile::Builder::new().prefix(".install-").tempdir_in(&self.dir)?;
         let mut folder = staging.path().join("plugin");
         if source.is_dir() {
+            // Checked first: a large folder picked by mistake isn't copied.
+            Manifest::read(source).map_err(|e| InstallError::Invalid(format!("Not a valid plugin: {e}")))?;
+            digest(source).map_err(InstallError::Invalid)?;
             for (relative, path) in files(source).map_err(InstallError::Invalid)? {
                 let target = folder.join(relative);
                 fs::create_dir_all(target.parent().unwrap_or(&folder))?;
@@ -417,10 +428,14 @@ fn unzip(source: &Path, folder: &Path) -> Result<(), InstallError> {
     let mut left = MAX_BYTES;
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index).map_err(invalid)?;
-        let unsafe_path = || InstallError::Invalid(format!("Unsafe path in the zip: {}", entry.name()));
+        let name = entry.name().map_err(invalid)?.into_owned();
+        let unsafe_path = || InstallError::Invalid(format!("Unsafe path in the zip: {name}"));
         let relative = entry.enclosed_name().ok_or_else(unsafe_path)?;
-        if entry.is_symlink() || entry.name().contains("..") {
+        if entry.is_symlink() || name.contains("..") {
             return Err(unsafe_path());
+        }
+        if relative.iter().any(is_ignored) {
+            continue;
         }
         let target = folder.join(relative);
         if entry.is_dir() {

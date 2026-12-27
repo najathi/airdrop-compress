@@ -8,7 +8,7 @@ use dropfold_core::activity::{Item, Status};
 use dropfold_core::documents::{CODE_EXTENSIONS, LEGACY_EXTENSIONS, MARKDOWN_EXTENSIONS};
 use dropfold_core::naming::human_size;
 use dropfold_core::settings::{Color as ColorSetting, Effort, Format, Images, Metadata, Settings};
-use dropfold_engine::about::{APP_NAME, AUTHOR, CONTACT_EMAIL, REPOSITORY, VERSION, WEBSITE};
+use dropfold_engine::about::{APP_NAME, AUTHOR, CONTACT_EMAIL, REPOSITORY, VERSION, WEBSITE, inquiry_link};
 use dropfold_engine::engine::{Engine, State};
 use dropfold_engine::plugins::{InstallError, PERMISSIONS, Plugin, Setting, SettingKind, Status as PluginStatus};
 use dropfold_engine::{login, updates};
@@ -984,10 +984,15 @@ impl Panel {
             .detach();
         }));
         let remove = button("uninstall", "Uninstall…", t).text_color(t.danger).on_click(cx.listener(|panel, _, window, cx| {
-            let detail = "Removes the settings, the history and the login item, then quits. Your files and everything \
+            let detail = "Removes the settings, the history, installed plugins and the login item, then quits. Your files and everything \
                           converted stay. Delete the app itself afterwards.";
             panel.confirm("Uninstall Dropfold?", detail, "Uninstall", window, cx, |_, cx| uninstall(cx));
         }));
+        let paths = &cx.global::<Shared>().engine.paths;
+        let (support, log) = (paths.support.clone(), paths.log_file());
+        let show = |label: &'static str, path: std::path::PathBuf| {
+            button(label, label, t).on_click(move |_, _, cx| cx.reveal_path(&path))
+        };
         div()
             .flex()
             .flex_col()
@@ -1007,11 +1012,26 @@ impl Panel {
                     ),
             )
             .child(card(t).child(row(
-                "Remove the app",
-                "Everything stays on this computer; nothing is uploaded",
+                "Build an app that meets your needs",
+                "Custom apps, integrations, automation, bulk deployment, partnerships and support",
                 t,
-                remove,
+                link("Contact us", inquiry_link()),
             )))
+            .child(
+                card(t)
+                    .child(row(
+                        "Your data",
+                        "Settings, history and plugins stay on this computer",
+                        t,
+                        div()
+                            .flex()
+                            .flex_none()
+                            .gap_1()
+                            .child(show("Show folder", support))
+                            .child(show("Show log", log)),
+                    ))
+                    .child(row("Remove the app", "Your files and everything converted stay", t, remove)),
+            )
             .into_any_element()
     }
 
@@ -1165,12 +1185,7 @@ fn uninstall(cx: &mut Context<Panel>) {
         engine.stop();
         let program = std::env::current_exe()?;
         login::set(&program, false)?;
-        for folder in [&engine.paths.support, &engine.paths.logs] {
-            if folder.exists() {
-                std::fs::remove_dir_all(folder)?;
-            }
-        }
-        std::io::Result::Ok(())
+        engine.paths.remove_all()
     });
     cx.spawn(async move |panel, cx| match task.await {
         Ok(()) => cx.update(|cx| cx.quit()),

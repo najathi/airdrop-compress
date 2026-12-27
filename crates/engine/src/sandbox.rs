@@ -11,14 +11,18 @@ const SANDBOX_EXEC: &str = "/usr/bin/sandbox-exec";
 
 /// A command that runs `program` with access to `input` and `scratch` only.
 pub fn command(program: &Path, input: &Path, scratch: &Path) -> Command {
+    // Without the tool this fails to start, rather than running unprotected.
     #[cfg(target_os = "macos")]
-    if Path::new(SANDBOX_EXEC).exists() {
+    {
         let mut command = Command::new(SANDBOX_EXEC);
         command.arg("-p").arg(profile(program, input, scratch)).arg(program);
-        return command;
+        command
     }
-    let _ = (input, scratch);
-    Command::new(program)
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (input, scratch);
+        Command::new(program)
+    }
 }
 
 #[cfg(target_os = "macos")]

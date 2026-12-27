@@ -20,6 +20,8 @@ use crate::sandbox;
 /// First argument that starts the app as a worker.
 pub const FLAG: &str = "--convert-one";
 const TIMEOUT: Duration = Duration::from_secs(300);
+/// Far above any photo; a file is read into memory whole.
+const MAX_IMAGE_BYTES: u64 = 1 << 30;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -110,9 +112,13 @@ pub fn convert(
 ) -> Result<Conversion, ConvertError> {
     let extension = extension(source);
     let mut input = source.to_owned();
+    let size = fs::metadata(source)?.len();
+    if kind == Kind::Image && size > MAX_IMAGE_BYTES {
+        return Err(ConvertError::Skip("Larger than 1 GB".into()));
+    }
     if kind == Kind::Document {
         let limit = u64::from(settings.documents.max_size_mb);
-        if fs::metadata(source)?.len() > limit << 20 {
+        if size > limit << 20 {
             return Err(ConvertError::Skip(format!("Larger than {limit} MB")));
         }
         if documents::LEGACY_EXTENSIONS.contains(&extension.as_str()) {
@@ -174,14 +180,15 @@ pub fn probe(
     }
 }
 
-/// Older formats become HTML with macOS's own converter.
+/// Older formats become HTML with macOS's own converter, in the same sandbox as everything else.
+/// `-noload` stops it from fetching what a document links to.
 fn legacy_to_html(source: &Path, scratch: &Path) -> Result<PathBuf, ConvertError> {
     if let Ok(file) = fs::File::open(source) {
         documents::check_archive(&extension(source), file).map_err(document_error)?;
     }
     let html = scratch.join("legacy.html");
-    let mut command = Command::new("/usr/bin/textutil");
-    command.args(["-convert", "html", "-output"]).arg(&html).arg(source);
+    let mut command = sandbox::command(Path::new("/usr/bin/textutil"), source, scratch);
+    command.args(["-noload", "-convert", "html", "-output"]).arg(&html).arg(source).current_dir(scratch);
     let finished = run(command, &[], Duration::from_secs(120), Stdio::null())?;
     if finished.is_none() || !html.is_file() {
         return Err(ConvertError::Failed("macOS couldn't read this document - it may be damaged".into()));

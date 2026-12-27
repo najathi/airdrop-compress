@@ -1,7 +1,7 @@
 //! `plugin.json`: what a plugin is, does and asks for.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -182,7 +182,11 @@ impl Manifest {
         }
         let entry = text(&raw, "entry", "plugin.py")?;
         let inside = folder.canonicalize().and_then(|f| Ok((f.clone(), f.join(&entry).canonicalize()?)));
-        if !inside.is_ok_and(|(f, e)| e.starts_with(f) && e.is_file() && e.extension().is_some_and(|x| x == "py")) {
+        let usable = |(f, e): (PathBuf, PathBuf)| {
+            let part = e.strip_prefix(f).is_ok_and(|e| !e.iter().any(super::is_ignored));
+            part && e.is_file() && e.extension().is_some_and(|x| x == "py")
+        };
+        if !inside.is_ok_and(usable) {
             return Err(format!("entry file '{entry}' must be a .py file inside the plugin folder"));
         }
         let number = text(&raw, "version", "0.0.0")?;

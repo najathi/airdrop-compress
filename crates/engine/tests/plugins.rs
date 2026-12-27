@@ -211,6 +211,9 @@ fn installs_folders_and_zips_but_nothing_unsafe() {
     let json = manifest(json!({"id": "zipped"})).to_string();
     let good = zip(&[("wrapped/plugin.json", &json), ("wrapped/plugin.py", COPY)]);
     assert_eq!(s.plugins.install(&good, false).unwrap(), "zipped");
+    let hidden = zip(&[("plugin.json", &json), ("plugin.py", COPY), ("__pycache__/helper.cpython-313.pyc", "x")]);
+    s.plugins.install(&hidden, true).unwrap();
+    assert!(!s.plugins.folder().join("zipped/__pycache__").exists());
     let bad = zip(&[("plugin.json", &json), ("plugin.py", COPY), ("../../evil.py", "x")]);
     assert!(s.plugins.install(&bad, true).unwrap_err().to_string().contains("Unsafe path"));
     assert!(!s.root.path().join("evil.py").exists());

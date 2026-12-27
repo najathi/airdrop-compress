@@ -52,6 +52,30 @@ pub fn arrived(metadata: &Metadata) -> Option<SystemTime> {
     metadata.created().ok()
 }
 
+/// How long ago the file last changed, where the system records that reliably. Windows only
+/// knows when it was created, which says nothing about a copy that is still running.
+pub fn unchanged_for(metadata: &Metadata) -> Option<std::time::Duration> {
+    if cfg!(unix) { arrived(metadata)?.elapsed().ok() } else { None }
+}
+
+/// Whether another program still has the file open for writing. Windows gives a file its full
+/// size before copying starts, so its size alone can't tell.
+pub fn being_written(path: &Path) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_SHARE_READ: u32 = 1;
+        const ERROR_SHARING_VIOLATION: i32 = 32;
+        let opened = std::fs::File::options().read(true).share_mode(FILE_SHARE_READ).open(path);
+        opened.is_err_and(|e| e.raw_os_error() == Some(ERROR_SHARING_VIOLATION))
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = path;
+        false
+    }
+}
+
 /// Keeps a console window from flashing up on Windows.
 pub fn no_console(command: &mut std::process::Command) {
     #[cfg(windows)]
