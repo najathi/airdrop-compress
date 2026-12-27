@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#19c3a6"/>
+      <stop offset="1" stop-color="#0a5f78"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <!-- A drop folded down the middle, like a sheet of paper -->
+  <path d="M512 236C512 236 300 452 300 584a212 212 0 0 0 212 212Z" fill="#fff"/>
+  <path d="M512 236C512 236 724 452 724 584a212 212 0 0 1-212 212Z" fill="#fff" fill-opacity=".62"/>
+</svg>

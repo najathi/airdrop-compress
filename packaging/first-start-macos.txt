@@ -1,0 +1,12 @@
+Opening Dropfold for the first time
+
+1. Drag Dropfold to Applications.
+2. Open it. macOS says it can't check the app, because it isn't registered
+   with Apple yet. Click Done.
+3. Open System Settings, then Privacy & Security. Scroll down and click
+   Open Anyway next to Dropfold.
+
+You need to do this only once. Dropfold then lives in the menu bar.
+
+Coming from AirDrop Compress? Dropfold uses the same settings, history and
+folders. Quit AirDrop Compress, then move it to the Bin.

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Dropfold
+Comment=Turns received photos and documents into web-ready files
+Exec=dropfold
+Icon=dropfold
+Terminal=false
+Categories=Utility;Graphics;
+Keywords=image;convert;heic;webp;avif;markdown;

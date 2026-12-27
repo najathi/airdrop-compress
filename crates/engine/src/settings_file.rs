@@ -59,11 +59,28 @@ impl SettingsFile {
     pub fn update(&self, patch: &Value) -> Result<(Settings, Settings), SaveError> {
         let mut state = self.state();
         let new = state.0.patched(patch)?;
-        let text = serde_json::to_string_pretty(&new).map_err(io::Error::from)?;
-        storage::locked(&self.path, || storage::write_atomic(&self.path, text.as_bytes()))?;
-        let modified = fs::metadata(&self.path).and_then(|m| m.modified()).ok();
+        let modified = self.write(&new)?;
         let old = std::mem::replace(&mut *state, (new.clone(), modified)).0;
         Ok((old, new))
+    }
+
+    /// Saves what the user decided about one plugin; `None` forgets it.
+    pub fn set_plugin(&self, id: &str, value: Option<Value>) -> Result<(), SaveError> {
+        let mut state = self.state();
+        let mut new = state.0.clone();
+        match value {
+            Some(value) => drop(new.plugins.insert(id.to_owned(), value)),
+            None => drop(new.plugins.remove(id)),
+        }
+        let modified = self.write(&new)?;
+        *state = (new, modified);
+        Ok(())
+    }
+
+    fn write(&self, settings: &Settings) -> io::Result<Option<SystemTime>> {
+        let text = serde_json::to_string_pretty(settings)?;
+        storage::locked(&self.path, || storage::write_atomic(&self.path, text.as_bytes()))?;
+        Ok(fs::metadata(&self.path).and_then(|m| m.modified()).ok())
     }
 
     /// Picks up changes made by another process.

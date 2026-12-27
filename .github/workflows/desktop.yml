@@ -1,0 +1,116 @@
+name: Desktop apps
+
+# Builds and tests every platform on each change. A version tag also puts the
+# packages in a draft release, which a person checks and publishes.
+on:
+  push:
+    branches: [main]
+    tags: ["v3*"]
+    paths: ["crates/**", "assets/**", "packaging/**", "Cargo.*", ".github/workflows/desktop.yml"]
+  pull_request:
+    paths: ["crates/**", "Cargo.*", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS, os: macos-15 }
+          - { name: Windows, os: windows-2025 }
+          - { name: Linux, os: ubuntu-22.04 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libxcb1-dev libx11-xcb-dev libfontconfig-dev libvulkan1 mesa-vulkan-drivers xvfb
+      - uses: Swatinem/rust-cache@v2
+      - name: Lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --workspace --locked
+
+      - name: Package for macOS
+        if: runner.os == 'macOS'
+        env:
+          TARGETS: aarch64-apple-darwin x86_64-apple-darwin
+        run: |
+          rustup target add $TARGETS
+          packaging/macos.sh
+
+      - name: Package for Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          cargo build --release --locked -p dropfold
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          choco install innosetup --no-progress -y > /dev/null
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "//DVersion=$version" packaging/windows/dropfold.iss
+          7z a dist/Dropfold-Windows-x64-Portable.zip ./target/release/dropfold.exe ./LICENSE
+
+      - name: Package for Linux
+        if: runner.os == 'Linux'
+        run: |
+          cargo install cargo-deb --locked
+          mkdir -p dist
+          cargo deb -p dropfold -o dist/Dropfold-Linux-x64.deb
+          tar -czf dist/Dropfold-Linux-x64.tar.gz -C target/release dropfold -C "$PWD" LICENSE packaging/linux/dropfold.desktop assets/icon.svg
+
+      - name: Try the packaged app
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            macOS) app=dist/Dropfold.app/Contents/MacOS/dropfold ;;
+            Windows) app=target/release/dropfold.exe ;;
+            Linux) sudo apt-get install -y ./dist/Dropfold-Linux-x64.deb; app=dropfold ;;
+          esac
+          export DROPFOLD_HOME="$RUNNER_TEMP/home" DROPFOLD_WATCH="$RUNNER_TEMP/in"
+          mkdir -p "$DROPFOLD_WATCH"
+          cp assets/icon.png "$DROPFOLD_WATCH/"
+          "$app" scan
+          test -s "$DROPFOLD_WATCH/airdrop-compress/icon.webp"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/*.dmg
+            dist/*.exe
+            dist/*.zip
+            dist/*.deb
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --draft --title "Dropfold ${GITHUB_REF_NAME#v}" --notes-file ../docs/release-notes.md ./*

@@ -209,6 +209,14 @@ fn reports_a_batch_once_soon_after_it_ends() {
 }
 
 #[test]
+fn compares_formats_without_saving_anything() {
+    let s = setup();
+    let sizes = s.engine.compare(&s.source("photo.png", &png(7))).unwrap();
+    assert!(sizes.len() == 3 && sizes.iter().all(|(_, size)| *size > 0));
+    assert!(!s.out.exists());
+}
+
+#[test]
 fn scan_converts_what_is_there() {
     let s = setup();
     fs::write(s.watch.join("a.png"), png(1)).unwrap();

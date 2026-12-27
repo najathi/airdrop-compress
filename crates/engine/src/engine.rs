@@ -11,12 +11,13 @@ use std::time::{Duration, Instant, SystemTime};
 use dropfold_core::activity::{Activity, Status};
 use dropfold_core::history::{self, History};
 use dropfold_core::naming::{fit_name, human_size, seo_slug};
-use dropfold_core::settings::Settings;
+use dropfold_core::settings::{Format, Settings};
 use notify::Watcher;
 use serde_json::{Value, json};
 
 use crate::paths::{self, Paths};
 use crate::platform;
+use crate::plugins::{Plugin, Plugins};
 use crate::settings_file::{SaveError, SettingsFile};
 use crate::worker::{self, ConvertError, Kind, extension};
 
@@ -62,6 +63,7 @@ pub struct Engine {
     pub activity: Activity,
     pub history: History,
     pub paths: Paths,
+    pub plugins: Plugins,
     settings: SettingsFile,
     /// This app, started again for each conversion.
     program: PathBuf,
@@ -87,6 +89,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 struct Batch {
     images: u64,
     documents: u64,
+    plugins: u64,
     before: u64,
     after: u64,
     failed: u64,
@@ -104,6 +107,9 @@ impl Batch {
         }
         if self.documents > 0 {
             parts.push(format!("{} document{} converted to Markdown", self.documents, plural(self.documents)));
+        }
+        if self.plugins > 0 {
+            parts.push(format!("{} file{} converted by plugins", self.plugins, plural(self.plugins)));
         }
         if self.failed > 0 {
             parts.push(format!("{} failed", self.failed));
@@ -197,6 +203,28 @@ impl Session {
     }
 }
 
+/// What converts a file.
+enum Converter {
+    BuiltIn(Kind),
+    Plugin(Arc<Plugin>),
+}
+
+impl Converter {
+    fn kind(&self) -> &'static str {
+        match self {
+            Self::BuiltIn(kind) => kind.id(),
+            Self::Plugin(_) => "plugin",
+        }
+    }
+
+    fn name(&self) -> &str {
+        match self {
+            Self::BuiltIn(kind) => kind.processor(),
+            Self::Plugin(plugin) => plugin.manifest.as_ref().map_or("Plugin", |m| &m.name),
+        }
+    }
+}
+
 enum Ready {
     Yes(fs::Metadata),
     Gone,
@@ -211,6 +239,7 @@ impl Engine {
             activity: Activity::load(paths.activity()),
             history: History::new(paths.history()),
             settings: SettingsFile::open(paths.settings()),
+            plugins: Plugins::new(paths.plugins()),
             paths,
             program,
             launched: SystemTime::now(),
@@ -323,12 +352,62 @@ impl Engine {
         self.notify_change();
     }
 
+    /// Turns a plugin on, approving its files and permissions as they are now, or off.
+    pub fn set_plugin(&self, plugin: &Plugin, on: bool) -> Result<(), String> {
+        let id = &plugin.manifest.as_ref().map_err(Clone::clone)?.id;
+        let settings = self.settings();
+        let state = if on {
+            plugin.approval(&settings)?
+        } else {
+            let mut state = settings.plugins.get(id).cloned().unwrap_or_else(|| json!({}));
+            state["enabled"] = false.into();
+            state
+        };
+        self.save_plugin(id, Some(state))
+    }
+
+    /// Changes one of a plugin's own settings.
+    pub fn set_plugin_value(&self, plugin: &Plugin, key: &str, value: Value) -> Result<(), String> {
+        let manifest = plugin.manifest.as_ref().map_err(Clone::clone)?;
+        let setting = manifest.settings.iter().find(|s| s.key == key).ok_or("Unknown setting")?;
+        if !setting.accepts(&value) {
+            return Err(format!("Invalid value for {}", setting.label));
+        }
+        let settings = self.settings();
+        let mut values = plugin.values(&settings);
+        values.insert(key.to_owned(), value);
+        let mut state = settings.plugins.get(&manifest.id).cloned().unwrap_or_else(|| json!({}));
+        state["settings"] = values.into();
+        self.save_plugin(&manifest.id, Some(state))
+    }
+
+    pub fn remove_plugin(&self, plugin: &Plugin) -> Result<(), String> {
+        self.plugins.remove(plugin).map_err(|e| e.to_string())?;
+        match &plugin.manifest {
+            Ok(manifest) => self.save_plugin(&manifest.id, None),
+            Err(_) => Ok(()),
+        }
+    }
+
+    fn save_plugin(&self, id: &str, state: Option<Value>) -> Result<(), String> {
+        self.settings.set_plugin(id, state).map_err(|e| e.to_string())?;
+        self.notify_change();
+        Ok(())
+    }
+
+    /// Plugins that are on get first pick of their file types.
+    fn converter(&self, path: &Path, settings: &Settings) -> Option<Converter> {
+        let extension = extension(path);
+        let plugin = self.plugins.for_extension(&extension, settings).map(Converter::Plugin);
+        plugin.or_else(|| Kind::of(&extension, settings).map(Converter::BuiltIn))
+    }
+
     /// Converts files the user picked, wherever they are. Returns how many can be converted.
     pub fn convert(&self, files: &[PathBuf]) -> usize {
         let slot = lock(&self.session);
         let Some(running) = slot.as_ref() else { return 0 };
         let settings = self.settings();
-        let supported = files.iter().filter(|f| f.is_file() && Kind::of(&extension(f), &settings).is_some());
+        let supported = files.iter().filter(|f| f.is_file() && self.converter(f, &settings).is_some());
         supported.filter(|f| running.session.enqueue(f, true)).count()
     }
 
@@ -338,6 +417,23 @@ impl Engine {
         slot.as_ref().map_or(0, |running| self.enqueue_existing(&running.session))
     }
 
+    /// How big an image would be in each format with the current settings. Keeps nothing.
+    pub fn compare(&self, file: &Path) -> Result<Vec<(Format, u64)>, String> {
+        let mut settings = self.settings();
+        let images = &mut settings.images;
+        (images.jpeg_fallback, images.skip_if_larger, images.responsive_widths) = (false, false, Vec::new());
+        let mut sizes = Vec::new();
+        for format in [Format::Webp, Format::Avif, Format::Jpeg] {
+            settings.images.format = format;
+            let scratch = tempfile::tempdir().map_err(|e| e.to_string())?;
+            let folder = scratch.path().canonicalize().map_err(|e| e.to_string())?;
+            let done =
+                worker::convert(&self.program, Kind::Image, file, &folder, &settings).map_err(|e| e.to_string())?;
+            sizes.push((format, fs::metadata(&done.made[0].path).map_err(|e| e.to_string())?.len()));
+        }
+        Ok(sizes)
+    }
+
     fn enqueue_existing(&self, session: &Session) -> usize {
         let settings = self.settings();
         let Ok(entries) = fs::read_dir(&session.watch) else { return 0 };
@@ -345,7 +441,7 @@ impl Engine {
             .flatten()
             .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
             .map(|e| e.path())
-            .filter(|p| session.is_relevant(p) && Kind::of(&extension(p), &settings).is_some())
+            .filter(|p| session.is_relevant(p) && self.converter(p, &settings).is_some())
             .filter(|p| {
                 let mut work = lock(&session.work);
                 work.old.remove(p);
@@ -546,7 +642,7 @@ impl Engine {
         if !meta.is_file() {
             return;
         }
-        let kind = Kind::of(&extension(path), &self.settings());
+        let supported = self.converter(path, &self.settings()).is_some();
         {
             let mut work = lock(&session.work);
             if work.seen.get(path) == Some(&(meta.len(), meta.modified().ok())) {
@@ -557,11 +653,11 @@ impl Engine {
             {
                 return;
             }
-            if kind.is_none() && !work.unsupported.insert(path.to_owned()) {
+            if !supported && !work.unsupported.insert(path.to_owned()) {
                 return;
             }
         }
-        if kind.is_some() {
+        if supported {
             session.enqueue(path, false);
             return;
         }
@@ -629,8 +725,8 @@ impl Engine {
     fn process(&self, session: &Session, job: &Job) {
         let settings = self.settings();
         let path = &job.path;
-        let Some(kind) = Kind::of(&extension(path), &settings) else { return };
-        let id = self.activity.start(&file_name(path), kind.id());
+        let Some(converter) = self.converter(path, &settings) else { return };
+        let id = self.activity.start(&file_name(path), converter.kind());
         self.notify_change();
 
         let ready = wait_until_complete(session, path);
@@ -654,16 +750,17 @@ impl Engine {
             return self.end_item(id, Status::Skipped, &format!("Downloaded by {agent}, not AirDrop"));
         }
 
-        let result = self.convert_file(session, job, kind, &settings, id, meta.len());
+        let result = self.convert_file(session, job, &converter, &settings, id, meta.len());
         let mut work = lock(&session.work);
         let batch = &mut work.batch;
-        match (&result, kind) {
-            (Ok(size), Kind::Image) => {
+        match (&result, &converter) {
+            (Ok(size), Converter::BuiltIn(Kind::Image)) => {
                 batch.images += 1;
                 batch.before += meta.len();
                 batch.after += size;
             }
-            (Ok(_), Kind::Document) => batch.documents += 1,
+            (Ok(_), Converter::BuiltIn(Kind::Document)) => batch.documents += 1,
+            (Ok(_), Converter::Plugin(_)) => batch.plugins += 1,
             (Err(ConvertError::Skip(_)), _) => return,
             (Err(_), _) => batch.failed += 1,
         }
@@ -679,7 +776,7 @@ impl Engine {
         &self,
         session: &Session,
         job: &Job,
-        kind: Kind,
+        converter: &Converter,
         settings: &Settings,
         id: u64,
         size: u64,
@@ -693,10 +790,10 @@ impl Engine {
             }
             self.update_item(id, |item| {
                 item.status = Status::Processing;
-                item.processor = kind.processor().into();
+                item.processor = converter.name().into();
                 item.before = size;
             });
-            let made = self.make(session, job, kind, settings);
+            let made = self.make(session, job, converter, settings);
             let names = made.as_ref().map_or(&[][..], |(names, ..)| names);
             // The files exist, so a history that can't be saved is no reason to report a failure.
             if let Err(e) = self.history.finish(&fingerprint, &file_name(&job.path), names) {
@@ -726,15 +823,18 @@ impl Engine {
         &self,
         session: &Session,
         job: &Job,
-        kind: Kind,
+        converter: &Converter,
         settings: &Settings,
     ) -> Result<(Vec<String>, u64, String), ConvertError> {
         fs::create_dir_all(&session.output)?;
         let scratch = tempfile::Builder::new().prefix(".work-").tempdir_in(&session.output)?;
         let folder = scratch.path().canonicalize()?;
-        let done = worker::convert(&self.program, kind, &job.path, &folder, settings)?;
+        let done = match converter {
+            Converter::BuiltIn(kind) => worker::convert(&self.program, *kind, &job.path, &folder, settings)?,
+            Converter::Plugin(plugin) => plugin.run(&job.path, &folder, settings)?,
+        };
         let stem = job.path.file_stem().unwrap_or_default().to_string_lossy();
-        let seo = kind == Kind::Image && settings.images.seo_filenames;
+        let seo = matches!(converter, Converter::BuiltIn(Kind::Image)) && settings.images.seo_filenames;
         let stem = if seo { seo_slug(&stem) } else { stem.into_owned() };
         for made in &done.made {
             platform::copy_origin(&job.path, &made.path);

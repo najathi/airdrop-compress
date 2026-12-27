@@ -6,9 +6,10 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 use std::sync::Mutex;
 
+use crate::about::{APP_NAME, VERSION};
 use crate::engine::{Engine, State};
 use crate::paths::Paths;
-use crate::{APP_NAME, VERSION, worker};
+use crate::worker;
 
 const HELP: &str = "\
 Turns files you receive into web-ready images and Markdown.
@@ -17,6 +18,8 @@ Usage: dropfold <command>
 
   run       Watch the folder and convert files as they arrive
   scan      Convert the files already in the folder, then stop
+  plugin validate <folder>
+            Check a plugin while you write it
   settings  Show where the settings are and what they are
   version   Show the version";
 
@@ -68,7 +71,8 @@ pub fn main() -> ExitCode {
     if let Some(code) = run_worker() {
         return code;
     }
-    match run(env::args().nth(1).as_deref().unwrap_or("help")) {
+    let arguments: Vec<_> = env::args().skip(1).collect();
+    match run(&arguments) {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
             eprintln!("{message}");
@@ -77,8 +81,8 @@ pub fn main() -> ExitCode {
     }
 }
 
-/// Runs one command.
-pub fn run(command: &str) -> Result<(), String> {
+fn run(arguments: &[String]) -> Result<(), String> {
+    let command = arguments.first().map_or("help", String::as_str);
     let text = |e: io::Error| e.to_string();
     let engine = || -> Result<_, String> {
         log_to(Box::new(io::stdout()));
@@ -96,6 +100,17 @@ pub fn run(command: &str) -> Result<(), String> {
             }
         }
         "scan" => engine()?.scan(),
+        "plugin" => match &arguments[1..] {
+            [validate, folder] if validate == "validate" => {
+                let manifest = crate::plugins::Manifest::read(folder.as_ref())?;
+                if let Some(reason) = manifest.incompatible() {
+                    return Err(reason);
+                }
+                println!("{} {} is valid", manifest.name, manifest.version);
+                Ok(())
+            }
+            _ => Err("Usage: dropfold plugin validate <folder>".into()),
+        },
         "settings" => {
             let paths = Paths::standard();
             let settings = crate::settings_file::SettingsFile::open(paths.settings()).current();

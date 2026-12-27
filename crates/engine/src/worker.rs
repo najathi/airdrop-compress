@@ -7,6 +7,7 @@ use std::fs;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use dropfold_core::documents::{self, DocumentError};
@@ -147,7 +148,7 @@ fn ask(program: &Path, granted: &Path, request: &Request) -> io::Result<Option<V
     command.arg(FLAG).env_clear().env("TMPDIR", &request.folder).current_dir(&request.folder);
     #[cfg(windows)] // programs can't start without it
     command.env("SystemRoot", std::env::var_os("SystemRoot").unwrap_or_default());
-    run(command, &serde_json::to_vec(request)?, TIMEOUT)
+    run(command, &serde_json::to_vec(request)?, TIMEOUT, Stdio::null())
 }
 
 /// For tests: asks a worker that may read only `granted` to read `input`.
@@ -181,7 +182,7 @@ fn legacy_to_html(source: &Path, scratch: &Path) -> Result<PathBuf, ConvertError
     let html = scratch.join("legacy.html");
     let mut command = Command::new("/usr/bin/textutil");
     command.args(["-convert", "html", "-output"]).arg(&html).arg(source);
-    let finished = run(command, &[], Duration::from_secs(120))?;
+    let finished = run(command, &[], Duration::from_secs(120), Stdio::null())?;
     if finished.is_none() || !html.is_file() {
         return Err(ConvertError::Failed("macOS couldn't read this document - it may be damaged".into()));
     }
@@ -189,17 +190,26 @@ fn legacy_to_html(source: &Path, scratch: &Path) -> Result<PathBuf, ConvertError
 }
 
 /// Runs a command to the end and returns what it printed, or `None` if it took too long.
-fn run(mut command: Command, input: &[u8], timeout: Duration) -> io::Result<Option<Vec<u8>>> {
-    let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn()?;
+pub(crate) fn run(
+    mut command: Command,
+    input: &[u8],
+    timeout: Duration,
+    errors: Stdio,
+) -> io::Result<Option<Vec<u8>>> {
+    crate::platform::no_console(&mut command);
+    let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(errors).spawn()?;
     if let Some(mut stdin) = child.stdin.take() {
         // A worker that already stopped is reported through its missing answer.
         let _ = stdin.write_all(input);
     }
     let mut stdout = child.stdout.take().ok_or_else(|| io::Error::other("no output pipe"))?;
-    let reader = std::thread::spawn(move || {
+    let (send, answer) = mpsc::channel();
+    std::thread::spawn(move || {
         let mut out = Vec::new();
         // The answer is small; never let a hostile worker fill the memory.
-        stdout.by_ref().take(1 << 20).read_to_end(&mut out).map(|_| out)
+        let result = stdout.by_ref().take(1 << 20).read_to_end(&mut out).map(|_| out);
+        // Nobody listens any more if the worker took too long.
+        let _ = send.send(result);
     });
     let deadline = Instant::now() + timeout;
     let mut pause = Duration::from_millis(2);
@@ -215,7 +225,8 @@ fn run(mut command: Command, input: &[u8], timeout: Duration) -> io::Result<Opti
         std::thread::sleep(pause);
         pause = (pause * 2).min(Duration::from_millis(50));
     }
-    reader.join().map_err(|_| io::Error::other("reader stopped"))?.map(Some)
+    // A program that a plugin left running may hold the pipe open for ever.
+    answer.recv_timeout(Duration::from_secs(5)).map_err(io::Error::other)?.map(Some)
 }
 
 fn document_error(e: DocumentError) -> ConvertError {

@@ -60,6 +60,10 @@ impl Paths {
         self.support.join("activity.json")
     }
 
+    pub fn plugins(&self) -> PathBuf {
+        self.support.join("plugins")
+    }
+
     pub fn engine_lock(&self) -> PathBuf {
         self.support.join("engine.lock")
     }
