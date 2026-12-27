@@ -132,6 +132,7 @@ jobs:
     name: Linux window
     needs: build
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -150,9 +151,23 @@ jobs:
           openbox & sleep 1
           for view in --page=activity --page=images --page=devices --page=about --panel; do
             dropfold "$view" & pid=$!
-            sleep 6
             file="shots/Linux${view#-}.png"
-            import -window "$(xdotool search --onlyvisible --pid $pid | tail -1)" "$file"
+            window=""
+            for _ in $(seq 60); do
+              window="$(timeout 5 xdotool search --onlyvisible --pid $pid | tail -1 || true)"
+              if [ -n "$window" ]; then break; fi
+              sleep 1
+            done
+            # Without a window, "import" would wait for a click for ever.
+            if [ -z "$window" ]; then
+              echo "No window for $view"
+              ps aux | grep -i dropfold
+              cat "$DROPFOLD_HOME"/logs/*.log
+              timeout 20 import -window root shots/Linux-screen.png
+              exit 1
+            fi
+            sleep 4
+            timeout 30 import -window "$window" "$file"
             # A blank picture has one colour; the real window has hundreds.
             test "$(identify -format %k "$file")" -gt 200
             kill $pid
