@@ -38,10 +38,19 @@ fn image(faded: bool) -> Result<Icon> {
     Ok(Icon::from_rgba(pixels, info.width, info.height)?)
 }
 
+fn set_image(icon: &TrayIcon, faded: bool) -> Result<()> {
+    let image = Some(image(faded)?);
+    #[cfg(target_os = "macos")]
+    icon.set_icon_templated(image)?;
+    #[cfg(not(target_os = "macos"))]
+    icon.set_icon(image)?;
+    Ok(())
+}
+
 impl Tray {
     pub fn new(events: UnboundedSender<Event>) -> Result<Self> {
-        let builder = TrayIconBuilder::new().with_tooltip(APP_NAME).with_icon_templated(image(false)?);
-        let icon = builder.build()?;
+        let icon = TrayIconBuilder::new().with_tooltip(APP_NAME).build()?;
+        set_image(&icon, false)?;
         TrayIconEvent::set_event_handler(Some(move |event| {
             if let TrayIconEvent::Click {
                 rect,
@@ -63,7 +72,7 @@ impl Tray {
     /// Fades the icon while nothing is being converted.
     pub fn show(&self, state: &State) {
         let active = matches!(state, State::Running | State::Starting);
-        let result = image(!active).and_then(|image| Ok(self.icon.set_icon_templated(Some(image))?));
+        let result = set_image(&self.icon, !active);
         if let Err(e) =
             result.and_then(|()| Ok(self.icon.set_tooltip(Some(format!("{APP_NAME}: {}", state.describe())))?))
         {

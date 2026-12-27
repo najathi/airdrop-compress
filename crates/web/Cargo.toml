@@ -1,0 +1,15 @@
+[package]
+name = "dropfold-web"
+description = "Dropfold's converters for the browser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+dropfold-core = { path = "../core" }
+serde_json = "1"
+wasm-bindgen = "0.2"
