@@ -14,4 +14,4 @@ crate-type = ["cdylib", "staticlib"]
 dropfold-core = { path = "../core" }
 
 [target.'cfg(target_os = "android")'.dependencies]
-jni = "0.21"
+jni = "0.22"
