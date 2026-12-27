@@ -27,7 +27,9 @@ struct Logger(Mutex<Box<dyn Write + Send>>);
 
 impl log::Log for Logger {
     fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
-        metadata.level() <= log::Level::Info && metadata.target().starts_with("dropfold")
+        // From libraries only errors, such as why a window can't be drawn.
+        let own = metadata.target().starts_with("dropfold");
+        metadata.level() <= if own { log::Level::Info } else { log::Level::Error }
     }
 
     fn log(&self, record: &log::Record<'_>) {
