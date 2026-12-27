@@ -162,6 +162,7 @@ enum Step {
 
 struct Network {
     port: u16,
+    listening: Option<thread::JoinHandle<()>>,
     #[cfg(not(target_os = "ios"))]
     discovery: Option<discovery::Discovery>,
 }
@@ -401,7 +402,7 @@ impl Devices {
         #[cfg(not(target_os = "ios"))]
         {
             let state = self.state();
-            if let Some(Network { port, discovery: Some(discovery) }) = &state.network
+            if let Some(Network { port, discovery: Some(discovery), .. }) = &state.network
                 && let Err(e) = discovery.advertise(&self.advert(&state, *port))
             {
                 log::warn!("Couldn't announce this device: {e}");
@@ -424,6 +425,7 @@ impl Devices {
         });
         let network = Network {
             port,
+            listening: None,
             #[cfg(not(target_os = "ios"))]
             discovery,
         };
@@ -440,7 +442,10 @@ impl Devices {
             state.generation
         });
         if let Some(devices) = self.this.upgrade() {
-            thread::spawn(move || devices.listen(&listener, generation));
+            let listening = thread::spawn(move || devices.listen(&listener, generation));
+            if let Some(network) = &mut self.state().network {
+                network.listening = Some(listening);
+            }
         }
         if let Some(devices) = self.this.upgrade() {
             thread::spawn(move || devices.keep_in_touch(generation));
@@ -460,10 +465,14 @@ impl Devices {
             state.nearby.clear();
             state.network.take()
         });
+        // Wakes the listener, so it sees that it is over. The port has to be free again after this.
+        let awake = TcpStream::connect_timeout(&(Ipv4Addr::LOCALHOST, port).into(), CONNECT_TIME).is_ok();
         // Ends discovery, which mustn't happen while the state is locked: it may be reporting.
-        drop(network);
-        // Wakes the listener, so it sees that it is over.
-        let _ = TcpStream::connect_timeout(&(Ipv4Addr::LOCALHOST, port).into(), CONNECT_TIME);
+        if let Some(listening) = network.and_then(|n| n.listening)
+            && awake
+        {
+            let _ = listening.join();
+        }
         log::info!("No longer sharing with other devices");
     }
 
