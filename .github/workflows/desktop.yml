@@ -36,7 +36,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libxcb1-dev libx11-xcb-dev libfontconfig-dev libvulkan1 mesa-vulkan-drivers xvfb
+          sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libxcb1-dev libx11-xcb-dev libfontconfig-dev libvulkan1 mesa-vulkan-drivers xvfb imagemagick
       - uses: Swatinem/rust-cache@v2
       - name: Lint
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -83,6 +83,42 @@ jobs:
           "$app" scan
           test -s "$DROPFOLD_WATCH/airdrop-compress/icon.webp"
           ls -l dist
+
+      # The window must open, stay open and show the conversion from above.
+      - name: Open the window
+        shell: bash
+        run: |
+          export DROPFOLD_HOME="$RUNNER_TEMP/home" DROPFOLD_WATCH="$RUNNER_TEMP/in"
+          mkdir -p shots
+          case "$RUNNER_OS" in
+            macOS) app=dist/Dropfold.app/Contents/MacOS/dropfold ;;
+            Windows) app=target/release/dropfold.exe ;;
+            Linux)
+              app=dropfold
+              export DISPLAY=:7
+              Xvfb :7 -screen 0 1000x800x24 & sleep 2 ;;
+          esac
+          for view in --page=activity --page=images --panel; do
+            "$app" "$view" & pid=$!
+            sleep 8
+            file="shots/$RUNNER_OS${view#-}.png"
+            case "$RUNNER_OS" in
+              macOS) screencapture -x "$file" || true ;;
+              Linux) import -window root "$file" ;;
+              Windows) powershell -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object Drawing.Bitmap \$b.Width,\$b.Height; [Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save('$file')" ;;
+            esac
+            kill -0 $pid
+            kill $pid
+            sleep 1
+          done
+          cat "$DROPFOLD_HOME"/logs/*.log | tail -30
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots-${{ matrix.name }}
+          path: shots/
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v7
         with:

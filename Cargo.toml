@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/core", "crates/engine", "crates/desktop", "crates/web", "crates/mobile"]
 
 [workspace.package]
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/najathi/airdrop-compress"

@@ -1180,7 +1180,7 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
 name = "dropfold"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "anyhow",
  "dropfold-core",
@@ -1203,7 +1203,7 @@ dependencies = [
 
 [[package]]
 name = "dropfold-core"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "fast_image_resize",
  "heifer",
@@ -1224,7 +1224,7 @@ dependencies = [
 
 [[package]]
 name = "dropfold-engine"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "dropfold-core",
  "file-id",
@@ -1243,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "dropfold-mobile"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "dropfold-core",
  "jni",
@@ -1251,7 +1251,7 @@ dependencies = [
 
 [[package]]
 name = "dropfold-web"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "dropfold-core",
  "wasm-bindgen",
