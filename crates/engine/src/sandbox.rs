@@ -33,6 +33,7 @@ fn profile(program: &Path, input: &Path, scratch: &Path) -> String {
         serde_json::Value::from(real.to_string_lossy()).to_string()
     };
     let (program, input, scratch) = (quote(program), quote(input), quote(scratch));
+    // The last folder is Rosetta, for the Intel version on Apple silicon.
     format!(
         r#"(version 1)
 (deny default)
@@ -40,7 +41,8 @@ fn profile(program: &Path, input: &Path, scratch: &Path) -> String {
 (allow file-read-metadata)
 (allow file-read* (literal "/") (literal {program}) (literal {input}) (subpath {scratch})
     (subpath "/System") (subpath "/usr/lib") (subpath "/usr/share") (subpath "/private/var/db/dyld")
-    (subpath "/private/var/db/timezone") (literal "/dev/null") (literal "/dev/random") (literal "/dev/urandom"))
+    (subpath "/private/var/db/timezone") (literal "/dev/null") (literal "/dev/random") (literal "/dev/urandom")
+    (subpath "/Library/Apple/usr/libexec/oah"))
 (allow file-write* (subpath {scratch}))
 (allow file-write-data (literal "/dev/null"))
 (allow sysctl-read)
@@ -90,7 +92,7 @@ pub fn plugin(
 (allow file-read-metadata)
 (allow file-read* (literal "/") (subpath "/System") (subpath "/usr") (subpath "/bin") (subpath "/sbin")
     (subpath "/dev") (subpath "/private/etc") (subpath "/private/var/db/timezone") (subpath "/private/var/db/dyld")
-    (subpath "/Library/Preferences/Logging") (subpath {home}) (subpath {folder}) (literal {input}) (subpath {scratch}))
+    (subpath "/Library/Preferences/Logging") (subpath "/Library/Apple/usr/libexec/oah") (subpath {home}) (subpath {folder}) (literal {input}) (subpath {scratch}))
 (deny file-write*)
 (allow file-write* (subpath {scratch}) (literal "/dev/null") (literal "/dev/dtracehelper"))
 (deny mach-lookup)
