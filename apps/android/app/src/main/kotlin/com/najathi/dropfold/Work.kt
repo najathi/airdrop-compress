@@ -1,0 +1,118 @@
+package com.najathi.dropfold
+
+import android.app.Application
+import android.content.ContentValues
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
+import android.provider.MediaStore
+import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.edit
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+class Saved(val name: String, val uri: Uri, val type: String, val size: Int)
+
+sealed interface State {
+    data object Waiting : State
+    data object Converting : State
+    class Done(val before: Int, val files: List<Saved>) : State
+    class Failed(val reason: String) : State
+}
+
+class Item(val id: Long, val name: String) {
+    var state by mutableStateOf<State>(State.Waiting)
+}
+
+/** Converts files one after the other and saves the results in Download/Dropfold. */
+class Work(application: Application) : AndroidViewModel(application) {
+    private val resolver = application.contentResolver
+    private val preferences = application.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    val items = mutableStateListOf<Item>()
+    var options by mutableStateOf(Options.fromJson(preferences.getString("options", null)))
+        private set
+
+    /** Photos are large; two at once could use up a small phone's memory. */
+    private val oneAtATime = Mutex()
+
+    fun change(new: Options) {
+        options = new
+        preferences.edit { putString("options", new.toJson()) }
+    }
+
+    fun add(files: List<Uri>) {
+        val chosen = options
+        for (file in files) {
+            viewModelScope.launch {
+                val name = withContext(Dispatchers.IO) { nameOf(file) }
+                val item = Item(System.nanoTime(), name)
+                items.add(0, item)
+                oneAtATime.withLock {
+                    item.state = State.Converting
+                    item.state = withContext(Dispatchers.Default) { convert(file, name, chosen) }
+                }
+            }
+        }
+    }
+
+    private fun convert(file: Uri, name: String, options: Options): State = try {
+        val data = resolver.openInputStream(file)?.use { it.readBytes() } ?: throw IOException()
+        State.Done(data.size, Converter.run(name, data, options).map(::save))
+    } catch (e: ConversionError) {
+        State.Failed(e.message.orEmpty())
+    } catch (_: IOException) {
+        State.Failed("The file couldn't be read or saved")
+    } catch (_: SecurityException) {
+        State.Failed("The other app didn't allow reading this file")
+    } catch (_: OutOfMemoryError) {
+        State.Failed("The file is too large for this phone")
+    }
+
+    private fun nameOf(file: Uri): String {
+        val name = try {
+            resolver.query(file, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            }
+        } catch (_: SecurityException) {
+            null
+        } ?: file.lastPathSegment ?: "file"
+        if ('.' in name) return name
+        // Some apps share files without an ending.
+        val ending = MimeTypeMap.getSingleton().getExtensionFromMimeType(resolver.getType(file))
+        return if (ending == null) name else "$name.$ending"
+    }
+
+    private fun save(file: Finished): Saved {
+        val ending = file.name.substringAfterLast('.')
+        val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ending) ?: "text/markdown"
+        val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, file.name)
+            put(MediaStore.Downloads.MIME_TYPE, type)
+            put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Dropfold")
+            put(MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw IOException()
+        try {
+            resolver.openOutputStream(uri)?.use { it.write(file.data) } ?: throw IOException()
+            values.clear()
+            values.put(MediaStore.Downloads.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+        } catch (e: IOException) {
+            resolver.delete(uri, null, null)
+            throw e
+        }
+        return Saved(file.name, uri, type, file.data.size)
+    }
+}

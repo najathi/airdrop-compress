@@ -1,6 +1,7 @@
 //! Shared engine of Dropfold. Platform apps are thin shells around this crate.
 
 pub mod activity;
+pub mod convert;
 pub mod documents;
 pub mod history;
 pub mod images;

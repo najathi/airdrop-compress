@@ -1,0 +1,17 @@
+[package]
+name = "dropfold-mobile"
+description = "Dropfold's converters for Android and iOS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "dropfold"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+dropfold-core = { path = "../core" }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"

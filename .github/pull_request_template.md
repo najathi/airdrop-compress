@@ -4,7 +4,7 @@
 
 ## How was it tested?
 
-- [ ] `python -m pytest` passes
+- [ ] `cargo test --workspace` and `cargo clippy --workspace --all-targets -- -D warnings` pass
 - [ ] Tried it in the app (describe what you checked)
 - [ ] Docs and CHANGELOG updated if behaviour changed
 

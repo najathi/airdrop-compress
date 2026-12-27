@@ -1,0 +1,28 @@
+// Settings of the iOS app. To run it on your own iPhone, choose your team in Xcode under
+// Signing & Capabilities; a free Apple account is enough for that.
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+TARGETED_DEVICE_FAMILY = 1,2
+ARCHS = arm64
+PRODUCT_NAME = Dropfold
+PRODUCT_BUNDLE_IDENTIFIER = com.najathi.dropfold
+// App Store versions have no suffix such as “-alpha.1”. Keep in step with Cargo.toml.
+MARKETING_VERSION = 3.0.0
+CURRENT_PROJECT_VERSION = 1
+ALWAYS_SEARCH_USER_PATHS = NO
+SWIFT_VERSION = 6.0
+SWIFT_OBJC_BRIDGING_HEADER = Dropfold/dropfold.h
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_FILE = Dropfold/Info.plist
+INFOPLIST_KEY_UILaunchScreen_Generation = YES
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.utilities
+INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
+CODE_SIGN_STYLE = Automatic
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+LIBRARY_SEARCH_PATHS = $(BUILT_PRODUCTS_DIR)/rust
+OTHER_LDFLAGS = -ldropfold
+STRIP_STYLE = all

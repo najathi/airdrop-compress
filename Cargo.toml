@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/engine", "crates/desktop"]
+members = ["crates/core", "crates/engine", "crates/desktop", "crates/web", "crates/mobile"]
 
 [workspace.package]
 version = "3.0.0-alpha.1"
@@ -25,3 +25,17 @@ inherits = "release"
 lto = false
 codegen-units = 16
 incremental = true
+
+# For the phone apps, where the converter shares a process with the interface: a bug in a
+# decoder must be caught, which "abort" can't do.
+[profile.mobile]
+inherits = "release"
+panic = "unwind"
+
+# Fast enough for text, and a lot smaller.
+[profile.release.package.markitdown-core]
+opt-level = "s"
+
+# Comes with the AVIF encoder but is never called.
+[profile.release.package.heifer-hevc-enc]
+opt-level = "z"
