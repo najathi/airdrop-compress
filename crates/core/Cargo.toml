@@ -1,0 +1,27 @@
+[package]
+name = "dropfold-core"
+description = "Shared engine of Dropfold: settings, history, image and document conversion"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+fast_image_resize = "6"
+jiff = "0.2"
+heifer = { version = "1.11", default-features = false, features = ["heic", "avif", "avif-encoder"] }
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tiff", "webp"] }
+markitdown-core = "0.2"
+moxcms = "0.9"
+mozjpeg-rs = "0.10"
+webp-turbo = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.11"
+thiserror = "2"
+unicode-normalization = "0.1"
+zip = { version = "8", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"
+zip = { version = "8", default-features = false, features = ["deflate"] }

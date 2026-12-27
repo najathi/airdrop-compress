@@ -1,0 +1,27 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/engine"]
+
+[workspace.package]
+version = "3.0.0-alpha.1"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/najathi/airdrop-compress"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Codecs are too slow to test unoptimised.
+[profile.dev.package."*"]
+opt-level = 2
+
+# Optimised but quick to build, for trying changes.
+[profile.quick]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
