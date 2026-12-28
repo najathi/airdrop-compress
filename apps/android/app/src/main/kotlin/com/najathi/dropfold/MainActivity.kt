@@ -1,9 +1,11 @@
 package com.najathi.dropfold
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.text.format.Formatter
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -118,6 +120,7 @@ class MainActivity : ComponentActivity() {
 private fun App(work: Work) {
     var showOptions by rememberSaveable { mutableStateOf(false) }
     var showDevices by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
     val choose = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), work::add)
     Scaffold(
         topBar = {
@@ -131,7 +134,14 @@ private fun App(work: Work) {
         },
         bottomBar = {
             Button(
-                onClick = { choose.launch(arrayOf("*/*")) },
+                onClick = {
+                    try {
+                        choose.launch(arrayOf("*/*"))
+                    } catch (_: ActivityNotFoundException) {
+                        val text = "This device has no file picker. Share files to Dropfold from another app instead."
+                        Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
             ) { Text("Choose files", Modifier.padding(vertical = 6.dp)) }
         },
