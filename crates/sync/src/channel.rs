@@ -207,23 +207,29 @@ pub enum Refusal {
     Busy,
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_vendor = "apple"))]
 mod tests {
     use super::*;
     use std::net::TcpListener;
     use std::thread;
 
+    // Apple's systems refuse options once the other side hung up with something left unread.
     #[test]
     fn what_was_said_before_hanging_up_still_arrives() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = listener.local_addr().unwrap();
+        let (said, heard) = std::sync::mpsc::channel();
         let other = thread::spawn(move || {
-            let key = crate::store::new_key_for_tests();
+            let key = new_key().unwrap();
             let mut channel = Channel::answer(listener.accept().unwrap().0, &key).unwrap();
+            heard.recv().unwrap();
+            thread::sleep(Duration::from_millis(50));
             channel.send(&"no").unwrap();
         });
-        let key = crate::store::new_key_for_tests();
+        let key = new_key().unwrap();
         let mut channel = Channel::call(TcpStream::connect(address).unwrap(), &key).unwrap();
+        channel.send(&"never read").unwrap();
+        said.send(()).unwrap();
         other.join().unwrap();
         thread::sleep(Duration::from_millis(50));
         channel.patience(None).unwrap();
