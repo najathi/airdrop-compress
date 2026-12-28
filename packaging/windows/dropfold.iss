@@ -4,7 +4,7 @@ AppId={{5B0B6E4C-3C0E-4C0A-9C38-3C9E0E7D41F2}
 AppName=Dropfold
 AppVersion={#Version}
 AppPublisher=Najathi
-AppPublisherURL=https://github.com/najathi/airdrop-compress
+AppPublisherURL=https://github.com/najathi/dropfold
 DefaultDirName={autopf}\Dropfold
 DisableProgramGroupPage=yes
 ; Installs for this user only, so no administrator is needed.

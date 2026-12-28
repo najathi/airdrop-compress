@@ -10,7 +10,7 @@ No. Originals are only ever read. Results are saved as new files in the output f
 No. Everything is processed on your own device, also in the web app. Files go to another device only if you [add it](USER_GUIDE.md#your-other-devices), and then directly, over your own network. The only request to the internet is the desktop app's daily update check on GitHub, which you can turn off in **General**. See [Privacy](PRIVACY.md).
 
 ### What does it run on?
-macOS 12 or later, Windows 10 and 11, Linux, and Android 10 or later. On an iPhone or iPad, use the [web app](https://najathi.github.io/airdrop-compress/app/). See [Installing](INSTALL.md).
+macOS 12 or later, Windows 10 and 11, Linux, and Android 10 or later. On an iPhone or iPad, use the [web app](https://najathi.github.io/dropfold/app/). See [Installing](INSTALL.md).
 
 ### What happened to AirDrop Compress?
 It became Dropfold in version 3. Your settings, history and plugins carry over. See [Coming from AirDrop Compress](INSTALL.md#coming-from-airdrop-compress).
@@ -70,4 +70,4 @@ Plugins run in a macOS sandbox: they can only read the file they're converting a
 Yes. Email [najathi777@gmail.com](mailto:najathi777@gmail.com?subject=Custom%20solution%20request%20-%20Dropfold) and describe what you need.
 
 ### How do I report a bug or ask for a feature?
-Open an issue on [GitHub](https://github.com/najathi/airdrop-compress/issues/new/choose). Report security problems privately as described in [SECURITY.md](../SECURITY.md).
+Open an issue on [GitHub](https://github.com/najathi/dropfold/issues/new/choose). Report security problems privately as described in [SECURITY.md](../SECURITY.md).

@@ -1,6 +1,6 @@
 # User guide
 
-This guide is about the desktop app. The [web app](https://najathi.github.io/airdrop-compress/app/) and the phone apps convert the files you give them; they don't watch a folder.
+This guide is about the desktop app. The [web app](https://najathi.github.io/dropfold/app/) and the phone apps convert the files you give them; they don't watch a folder.
 
 ## How automatic conversion works
 

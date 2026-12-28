@@ -4,7 +4,7 @@
 
 **Please don't open a public issue for security problems.**
 
-Report them privately through [GitHub's private vulnerability reporting](https://github.com/najathi/airdrop-compress/security/advisories/new), or by email to **najathi777@gmail.com** with the subject `SECURITY: Dropfold`.
+Report them privately through [GitHub's private vulnerability reporting](https://github.com/najathi/dropfold/security/advisories/new), or by email to **najathi777@gmail.com** with the subject `SECURITY: Dropfold`.
 
 Please include the affected version, steps to reproduce, and the impact you expect. I aim to acknowledge reports within a few working days and to fix confirmed issues as quickly as possible. You'll be credited in the release notes unless you prefer not to be.
 

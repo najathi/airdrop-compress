@@ -85,5 +85,5 @@ Dropfold draws with the graphics card and needs a Vulkan driver. Install `mesa-v
 ## Logs and reporting a problem
 
 - Open the log from **About**. It is in the [data folder](INSTALL.md#uninstalling).
-- Report bugs on [GitHub Issues](https://github.com/najathi/airdrop-compress/issues/new/choose). Include your system and its version, the app version (in About), and the relevant lines from the log. **Remove any file names you don't want to share.**
+- Report bugs on [GitHub Issues](https://github.com/najathi/dropfold/issues/new/choose). Include your system and its version, the app version (in About), and the relevant lines from the log. **Remove any file names you don't want to share.**
 - For security problems, follow [SECURITY.md](../SECURITY.md) instead of opening a public issue.

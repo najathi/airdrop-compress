@@ -5,8 +5,8 @@ pub const BUNDLE_ID: &str = "com.najathi.dropfold";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const AUTHOR: &str = "Najathi";
 pub const CONTACT_EMAIL: &str = "najathi777@gmail.com";
-pub const REPOSITORY: &str = "https://github.com/najathi/airdrop-compress";
-pub const WEBSITE: &str = "https://najathi.github.io/airdrop-compress/";
+pub const REPOSITORY: &str = "https://github.com/najathi/dropfold";
+pub const WEBSITE: &str = "https://najathi.github.io/dropfold/";
 
 /// An email to the author with a checklist to fill in.
 pub fn inquiry_link() -> String {

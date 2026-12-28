@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! Please check [Troubleshooting](https://najathi.github.io/airdrop-compress/docs/troubleshooting.html) first.
-        **Security problems:** please don't file them here; see [SECURITY.md](https://github.com/najathi/airdrop-compress/blob/main/SECURITY.md).
+        Thanks for reporting! Please check [Troubleshooting](https://najathi.github.io/dropfold/docs/troubleshooting.html) first.
+        **Security problems:** please don't file them here; see [SECURITY.md](https://github.com/najathi/dropfold/blob/main/SECURITY.md).
   - type: textarea
     id: what
     attributes:

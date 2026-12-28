@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://najathi.github.io/airdrop-compress/#download"><b>Download</b></a> ·
-  <a href="https://najathi.github.io/airdrop-compress/app/">Web app</a> ·
-  <a href="https://najathi.github.io/airdrop-compress/docs/">Documentation</a> ·
+  <a href="https://najathi.github.io/dropfold/#download"><b>Download</b></a> ·
+  <a href="https://najathi.github.io/dropfold/app/">Web app</a> ·
+  <a href="https://najathi.github.io/dropfold/docs/">Documentation</a> ·
   <a href="CHANGELOG.md">What's new</a>
 </p>
 
@@ -40,7 +40,7 @@ Dropfold was called **AirDrop Compress** before version 3. [How to move over](do
 
 ## Install
 
-Get the file for your system from the [latest release](https://github.com/najathi/airdrop-compress/releases/latest) and follow the **[install guide](docs/INSTALL.md)**. The apps aren't signed with a paid certificate yet, so your system asks you to confirm the first time.
+Get the file for your system from the [latest release](https://github.com/najathi/dropfold/releases/latest) and follow the **[install guide](docs/INSTALL.md)**. The apps aren't signed with a paid certificate yet, so your system asks you to confirm the first time.
 
 ## Documentation
 
@@ -56,14 +56,14 @@ Get the file for your system from the [latest release](https://github.com/najath
 ## Quick start for developers
 
 ```bash
-git clone https://github.com/najathi/airdrop-compress.git && cd airdrop-compress
+git clone https://github.com/najathi/dropfold.git && cd dropfold
 cargo test --workspace
 DROPFOLD_HOME=/tmp/dropfold DROPFOLD_WATCH=/tmp/dropfold-inbox cargo run -p dropfold
 ```
 
 ## Support
 
-- Questions and bugs: [GitHub Issues](https://github.com/najathi/airdrop-compress/issues/new/choose)
+- Questions and bugs: [GitHub Issues](https://github.com/najathi/dropfold/issues/new/choose)
 - Security problems: report privately, see [SECURITY.md](SECURITY.md)
 - **Need a custom solution, integration or business deployment?** [Email Najathi](mailto:najathi777@gmail.com?subject=Business%20inquiry%20-%20Dropfold)
 

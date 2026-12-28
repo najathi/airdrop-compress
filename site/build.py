@@ -25,9 +25,9 @@ import markdown
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 OUT = ROOT / "_site"
-REPO = "najathi/airdrop-compress"
+REPO = "najathi/dropfold"
 REPO_URL = f"https://github.com/{REPO}"
-SITE_URL = (os.environ.get("SITE_URL") or "https://najathi.github.io/airdrop-compress/").rstrip("/") + "/"
+SITE_URL = (os.environ.get("SITE_URL") or "https://najathi.github.io/dropfold/").rstrip("/") + "/"
 DOWNLOADS = f"{REPO_URL}/releases/latest/download/"
 # Placeholder in the landing page, and the release file it links to.
 FILES = {

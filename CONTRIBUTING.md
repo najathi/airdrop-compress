@@ -4,8 +4,8 @@ Thanks for helping. Bug reports, documentation fixes, plugins and code are all w
 
 ## Ways to contribute
 
-- **Report a bug:** use the [bug report form](https://github.com/najathi/airdrop-compress/issues/new?template=bug_report.yml). Include your system, the app version and log lines (with private file names removed).
-- **Suggest a feature:** use the [feature request form](https://github.com/najathi/airdrop-compress/issues/new?template=feature_request.yml).
+- **Report a bug:** use the [bug report form](https://github.com/najathi/dropfold/issues/new?template=bug_report.yml). Include your system, the app version and log lines (with private file names removed).
+- **Suggest a feature:** use the [feature request form](https://github.com/najathi/dropfold/issues/new?template=feature_request.yml).
 - **Build a plugin:** see the [Plugin guide](docs/PLUGINS.md). You don't need to change the app.
 - **Security issues:** please report them privately. See [SECURITY.md](SECURITY.md).
 

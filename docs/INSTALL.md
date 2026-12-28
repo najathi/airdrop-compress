@@ -6,9 +6,9 @@
 | **Windows** | Windows 10 or 11, 64-bit | `Dropfold-Windows-x64-Setup.exe`, or the portable `.zip` |
 | **Linux** | 64-bit Intel or AMD, with a graphics driver that supports Vulkan. Tested on Ubuntu 24.04 | `Dropfold-Linux-x64.deb` or `.tar.gz` |
 | **Android** | Android 10 or later | `Dropfold-Android.apk` |
-| **iPhone, iPad, anything else** | A current browser | [The web app](https://najathi.github.io/airdrop-compress/app/) |
+| **iPhone, iPad, anything else** | A current browser | [The web app](https://najathi.github.io/dropfold/app/) |
 
-All files are on the [latest release](https://github.com/najathi/airdrop-compress/releases/latest). `SHA256SUMS.txt` there lists their checksums.
+All files are on the [latest release](https://github.com/najathi/dropfold/releases/latest). `SHA256SUMS.txt` there lists their checksums.
 
 The apps aren't signed with a paid Apple or Microsoft certificate yet, so your system warns you the first time. The steps below show how to continue.
 
@@ -76,7 +76,7 @@ The tray icon uses the StatusNotifier standard. KDE, Xfce, Cinnamon and Ubuntu s
 
 ## iPhone and iPad
 
-The app isn't in the App Store yet. The [web app](https://najathi.github.io/airdrop-compress/app/) works in Safari and converts files on the device. Developers can run the native app from Xcode, see [Building](RELEASING.md#ios).
+The app isn't in the App Store yet. The [web app](https://najathi.github.io/dropfold/app/) works in Safari and converts files on the device. Developers can run the native app from Xcode, see [Building](RELEASING.md#ios).
 
 ## Updating
 

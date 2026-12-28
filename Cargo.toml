@@ -6,7 +6,7 @@ members = ["crates/core", "crates/engine", "crates/desktop", "crates/web", "crat
 version = "3.1.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/najathi/airdrop-compress"
+repository = "https://github.com/najathi/dropfold"
 
 [profile.release]
 opt-level = 3

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Makes SVG files smaller for the web: removes comments, editor metadata and extra whitespace.",
   "author": "Dropfold",
-  "homepage": "https://github.com/najathi/airdrop-compress",
+  "homepage": "https://github.com/najathi/dropfold",
   "api_version": 1,
   "min_app_version": "2.0.0",
   "entry": "plugin.py",

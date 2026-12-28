@@ -3,7 +3,7 @@
 # Needs an Apple silicon Mac with Xcode's command line tools, Rust, and ffmpeg for "run.py convert".
 set -euo pipefail
 cd "$(dirname "$0")"
-releases=https://github.com/najathi/airdrop-compress/releases/download
+releases=https://github.com/najathi/dropfold/releases/download
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 rm -rf apps && mkdir -p apps/app-old apps/app-new apps/app-tauri

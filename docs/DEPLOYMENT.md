@@ -2,7 +2,7 @@
 
 The website is a static site in [`site/`](../site) (landing page, styles, images). The documentation pages are generated from the Markdown files in [`docs/`](.) and the root of the repository. It is hosted on **GitHub Pages**:
 
-**https://najathi.github.io/airdrop-compress/**
+**https://najathi.github.io/dropfold/**
 
 ## How it deploys
 

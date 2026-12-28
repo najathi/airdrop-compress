@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The project moved to https://github.com/najathi/dropfold and its website to https://najathi.github.io/dropfold/. Versions 3.0.0 and 3.1.0 don't notice updates from the new address, so install the next version by hand.
+
 ## 3.1.0 - 2026-12-28
 
 ### Added
@@ -63,7 +68,7 @@ AirDrop Compress is now **Dropfold**, rewritten in Rust.
 
 ### Added
 - "Built by" and **Build an app that meets your needs** sections in About, with business inquiry and contact links, plus a small *Need a custom solution?* link in the sidebar.
-- Website with documentation: https://najathi.github.io/airdrop-compress/
+- Website with documentation: https://najathi.github.io/dropfold/
 - Documentation: Install, User Guide, Formats, Troubleshooting, FAQ, Releasing, Deployment, Security audit; `CONTRIBUTING.md`, `SECURITY.md`, issue templates, CI.
 
 ### Fixed
