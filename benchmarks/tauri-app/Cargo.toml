@@ -1,0 +1,37 @@
+[package]
+name = "dropfold-tauri"
+description = "Benchmark twin of Dropfold: the same engine behind a Tauri interface"
+version = "3.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+dropfold-core = { path = "../../crates/core" }
+dropfold-engine = { path = "../../crates/engine" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[features]
+# Serves the interface from the binary, as a packaged Tauri app does.
+custom-protocol = ["tauri/custom-protocol"]
+
+[workspace]
+
+# The same release settings as Dropfold's workspace, so only the interface differs.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.release.package.markitdown-core]
+opt-level = "s"
+
+[profile.release.package.heifer-hevc-enc]
+opt-level = "z"

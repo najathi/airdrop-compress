@@ -1,0 +1,25 @@
+{
+ "when": "2026-12-28 11:55",
+ "load_before": 70.9,
+ "load_after": 35.8,
+ "macos": "27.2.1",
+ "chip": "Apple M1 Pro",
+ "power": "Now drawing from 'AC Power'",
+ "results": {
+  "python": {
+   "installed_bytes": 197684549,
+   "files": 416,
+   "download_bytes_same_compression": 66136211
+  },
+  "gpui": {
+   "installed_bytes": 17673430,
+   "files": 5,
+   "download_bytes_same_compression": 6702589
+  },
+  "tauri": {
+   "installed_bytes": 19663347,
+   "files": 5,
+   "download_bytes_same_compression": 5834587
+  }
+ }
+}

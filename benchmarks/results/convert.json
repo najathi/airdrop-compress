@@ -1,0 +1,114 @@
+{
+ "when": "2026-12-28 12:03",
+ "busy_percent_before": 19,
+ "busy_percent_after": 13,
+ "macos": "27.2.1",
+ "chip": "Apple M1 Pro",
+ "power": "Now drawing from 'AC Power'",
+ "results": {
+  "python/graphic.png": [
+   {
+    "seconds": 2.15,
+    "peak_bytes": 121978880,
+    "before": 546954,
+    "after": 122824
+   },
+   {
+    "seconds": 2.17,
+    "peak_bytes": 121487360,
+    "before": 546954,
+    "after": 122824
+   },
+   {
+    "seconds": 2.15,
+    "peak_bytes": 122388480,
+    "before": 546954,
+    "after": 122824
+   },
+   {
+    "seconds": 2.17,
+    "peak_bytes": 122109952,
+    "before": 546954,
+    "after": 122824
+   }
+  ],
+  "gpui/graphic.png": [
+   {
+    "seconds": 0.87,
+    "peak_bytes": 58720256,
+    "before": 546954,
+    "after": 122824
+   },
+   {
+    "seconds": 0.84,
+    "peak_bytes": 58867712,
+    "before": 546954,
+    "after": 122824
+   },
+   {
+    "seconds": 0.86,
+    "peak_bytes": 58736640,
+    "before": 546954,
+    "after": 122824
+   },
+   {
+    "seconds": 0.84,
+    "peak_bytes": 58654720,
+    "before": 546954,
+    "after": 122824
+   }
+  ],
+  "python/photo.jpg": [
+   {
+    "seconds": 5.3,
+    "peak_bytes": 324911104,
+    "before": 3172531,
+    "after": 2438478
+   },
+   {
+    "seconds": 5.29,
+    "peak_bytes": 324681728,
+    "before": 3172531,
+    "after": 2438478
+   },
+   {
+    "seconds": 5.27,
+    "peak_bytes": 324337664,
+    "before": 3172531,
+    "after": 2438478
+   },
+   {
+    "seconds": 5.35,
+    "peak_bytes": 324468736,
+    "before": 3172531,
+    "after": 2438478
+   }
+  ],
+  "gpui/photo.jpg": [
+   {
+    "seconds": 2.3,
+    "peak_bytes": 198410240,
+    "before": 3172531,
+    "after": 2438478
+   },
+   {
+    "seconds": 2.25,
+    "peak_bytes": 198426624,
+    "before": 3172531,
+    "after": 2438478
+   },
+   {
+    "seconds": 2.26,
+    "peak_bytes": 198410240,
+    "before": 3172531,
+    "after": 2438478
+   },
+   {
+    "seconds": 2.27,
+    "peak_bytes": 198459392,
+    "before": 3172531,
+    "after": 2438478
+   }
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+/probe
+/apps/
+/results/*.png
+/tauri-app/target/
+/tauri-app/gen/

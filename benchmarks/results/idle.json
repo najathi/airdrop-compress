@@ -1,0 +1,177 @@
+{
+ "when": "2026-12-28 11:59",
+ "busy_percent_before": 25,
+ "busy_percent_after": 26,
+ "macos": "27.2.1",
+ "chip": "Apple M1 Pro",
+ "power": "Now drawing from 'AC Power'",
+ "results": {
+  "python/tray": {
+   "seconds": 10,
+   "processes": [
+    {
+     "process": "com.apple.audio.SandboxHelper",
+     "bytes": 5489144,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "com.apple.WebKit.Networking",
+     "bytes": 8077744,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "com.apple.WebKit.WebContent",
+     "bytes": 28427080,
+     "cpu_s": 0.04
+    },
+    {
+     "process": "com.apple.WebKit.GPU",
+     "bytes": 25690784,
+     "cpu_s": 0.02
+    },
+    {
+     "process": "SetStoreUpdateService",
+     "bytes": 2605392,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "AirDrop Compress",
+     "bytes": 75449568,
+     "cpu_s": 0.1
+    }
+   ],
+   "unreadable": 0,
+   "bytes": 145739712
+  },
+  "gpui/tray": {
+   "seconds": 10,
+   "processes": [
+    {
+     "process": "SetStoreUpdateService",
+     "bytes": 2736464,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "dropfold",
+     "bytes": 18842416,
+     "cpu_s": 0.0
+    }
+   ],
+   "unreadable": 0,
+   "bytes": 21578880
+  },
+  "tauri/tray": {
+   "seconds": 10,
+   "processes": [
+    {
+     "process": "SetStoreUpdateService",
+     "bytes": 2720080,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "dropfold-tauri",
+     "bytes": 20530088,
+     "cpu_s": 0.0
+    }
+   ],
+   "unreadable": 0,
+   "bytes": 23250168
+  },
+  "python/window": {
+   "seconds": 10,
+   "processes": [
+    {
+     "process": "com.apple.audio.SandboxHelper",
+     "bytes": 5489144,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "com.apple.WebKit.Networking",
+     "bytes": 6767072,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "com.apple.WebKit.WebContent",
+     "bytes": 35554168,
+     "cpu_s": 0.11
+    },
+    {
+     "process": "com.apple.WebKit.GPU",
+     "bytes": 23642808,
+     "cpu_s": 0.05
+    },
+    {
+     "process": "SetStoreUpdateService",
+     "bytes": 2720080,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "AirDrop Compress",
+     "bytes": 75957520,
+     "cpu_s": 0.07
+    }
+   ],
+   "unreadable": 0,
+   "bytes": 150130792
+  },
+  "gpui/window": {
+   "seconds": 10,
+   "processes": [
+    {
+     "process": "com.apple.SafariPlatformSupport.Helper",
+     "bytes": 21905864,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "SetStoreUpdateService",
+     "bytes": 2703696,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "dropfold",
+     "bytes": 39863232,
+     "cpu_s": 0.0
+    }
+   ],
+   "unreadable": 0,
+   "bytes": 64472792
+  },
+  "tauri/window": {
+   "seconds": 10,
+   "processes": [
+    {
+     "process": "com.apple.audio.SandboxHelper",
+     "bytes": 5571064,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "com.apple.WebKit.Networking",
+     "bytes": 6636000,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "com.apple.WebKit.WebContent",
+     "bytes": 21644176,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "com.apple.WebKit.GPU",
+     "bytes": 15139536,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "SetStoreUpdateService",
+     "bytes": 2703696,
+     "cpu_s": 0.0
+    },
+    {
+     "process": "dropfold-tauri",
+     "bytes": 45122688,
+     "cpu_s": 0.0
+    }
+   ],
+   "unreadable": 0,
+   "bytes": 96817160
+  }
+ }
+}
