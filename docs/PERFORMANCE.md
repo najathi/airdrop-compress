@@ -1,6 +1,6 @@
 # Performance
 
-Version 2.1.1 (AirDrop Compress, written in Python) against version 3.0.0 (Dropfold, written in Rust), measured on 27 December 2026. The download sizes are those of version 3.1.0, which adds sharing between devices.
+Version 2.1.1 (AirDrop Compress, written in Python) against version 3.0.0 (Dropfold, written in Rust), measured on 27 December 2026. The download sizes and the idle memory are those of version 3.1.0, which adds sharing between devices.
 
 ## Size
 
@@ -20,12 +20,15 @@ The other version 3 downloads:
 
 ## Memory and start
 
-| | 2.1.1 | 3.0.0 |
+| | 2.1.1 | 3 |
 |---|---|---|
-| Idle in the menu bar | 85 MB | 13 MB |
-| Starting the command line | 0.17 s | under 0.01 s |
+| Idle in the menu bar (3.1.0) | 146 MB | 22 MB |
+| Window open (3.1.0) | 150 MB | 64 MB |
+| Starting the command line (3.0.0) | 0.17 s | under 0.01 s |
 
-Version 3 used 0.01 seconds of processor time in 20 idle seconds.
+An earlier version of this page gave 85 MB and 13 MB for idle memory. That counted only the main process. Version 2.1.1 shows its window in a web view, which macOS runs in separate processes, and they are now included.
+
+Version 3.0.0 used 0.01 seconds of processor time in 20 idle seconds.
 
 ## Converting one file
 
@@ -43,9 +46,9 @@ Images became WebP at quality 80. The memory is the peak of the largest process.
 
 ## How it was measured
 
-- One Mac with Apple silicon, both apps in their packaged release form, in turn, three runs each. The tables show the middle value.
+- One Mac with Apple silicon, both apps in their packaged release form, in turn, three runs each, except for idle memory. The tables show the middle value.
 - Time and peak memory: `/usr/bin/time -l <app> scan`, with one file in an empty folder and a new profile.
-- Idle memory: the *physical footprint* that macOS reports (`footprint`), which is also what Activity Monitor shows. Version 2.1.1 had been running for a day; version 3 for 26 seconds.
+- Idle memory: the *physical footprint* that macOS reports (`footprint`), added up for the app and every helper process that macOS holds it responsible for. Activity Monitor lists those processes separately. Measured once on 28 December 2026, 22 seconds after both apps started, each with a new profile and 100 entries in its activity list.
 
 To repeat it with your own files:
 
