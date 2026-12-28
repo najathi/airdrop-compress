@@ -71,6 +71,15 @@ fn read_part<'a>(stream: &mut TcpStream, buffer: &'a mut [u8]) -> io::Result<&'a
     Ok(part)
 }
 
+/// Apple's systems refuse options for a connection that the other side has just closed. What it
+/// said before that can still be read, and after that reading ends at once, so nothing is lost.
+fn unless_closed(result: io::Result<()>) -> io::Result<()> {
+    match result {
+        Err(error) if error.kind() == io::ErrorKind::InvalidInput => Ok(()),
+        other => other,
+    }
+}
+
 impl Channel {
     /// For the side that called.
     pub fn call(stream: TcpStream, key: &[u8]) -> io::Result<Self> {
@@ -85,9 +94,9 @@ impl Channel {
     }
 
     fn greet(mut stream: TcpStream, mut noise: HandshakeState) -> io::Result<Self> {
-        stream.set_nodelay(true)?;
-        stream.set_read_timeout(Some(FIRST_PATIENCE))?;
-        stream.set_write_timeout(Some(PATIENCE))?;
+        unless_closed(stream.set_nodelay(true))?;
+        unless_closed(stream.set_read_timeout(Some(FIRST_PATIENCE)))?;
+        unless_closed(stream.set_write_timeout(Some(PATIENCE)))?;
         let (mut sealed, mut open) = (vec![0; LARGEST], vec![0; LARGEST]);
         while !noise.is_handshake_finished() {
             if noise.is_my_turn() {
@@ -101,13 +110,13 @@ impl Channel {
         let remote = noise.get_remote_static().ok_or_else(|| broken("no key"))?.to_vec();
         let binding = noise.get_handshake_hash().to_vec();
         let noise = noise.into_transport_mode().map_err(broken)?;
-        stream.set_read_timeout(Some(PATIENCE))?;
+        unless_closed(stream.set_read_timeout(Some(PATIENCE)))?;
         Ok(Self { stream, noise, remote, binding, sealed, open })
     }
 
     /// How long to wait for the other side; `None` for the usual time.
     pub fn patience(&self, time: Option<Duration>) -> io::Result<()> {
-        self.stream.set_read_timeout(Some(time.unwrap_or(PATIENCE)))
+        unless_closed(self.stream.set_read_timeout(Some(time.unwrap_or(PATIENCE))))
     }
 
     fn write(&mut self, kind: u8, content: &[u8]) -> io::Result<()> {
@@ -196,4 +205,29 @@ pub enum Refusal {
     NotPaired,
     NotPairing,
     Busy,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+    use std::thread;
+
+    #[test]
+    fn what_was_said_before_hanging_up_still_arrives() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let other = thread::spawn(move || {
+            let key = crate::store::new_key_for_tests();
+            let mut channel = Channel::answer(listener.accept().unwrap().0, &key).unwrap();
+            channel.send(&"no").unwrap();
+        });
+        let key = crate::store::new_key_for_tests();
+        let mut channel = Channel::call(TcpStream::connect(address).unwrap(), &key).unwrap();
+        other.join().unwrap();
+        thread::sleep(Duration::from_millis(50));
+        channel.patience(None).unwrap();
+        assert_eq!(channel.receive::<String>().unwrap(), "no");
+        assert!(channel.receive::<String>().is_err());
+    }
 }
