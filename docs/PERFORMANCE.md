@@ -1,21 +1,21 @@
 # Performance
 
-Version 2.1.1 (AirDrop Compress, written in Python) against version 3.0.0 (Dropfold, written in Rust), measured on 27 December 2026.
+Version 2.1.1 (AirDrop Compress, written in Python) against version 3.0.0 (Dropfold, written in Rust), measured on 27 December 2026. The download sizes are those of version 3.1.0, which adds sharing between devices.
 
 ## Size
 
-| | 2.1.1 | 3.0.0 |
+| | 2.1.1 | 3 |
 |---|---|---|
-| Mac download | 80.0 MB, Apple silicon only | 14.0 MB, Apple silicon and Intel |
-| Mac app for one processor type | 189 MB, 416 files | 16 MB, 5 files |
+| Mac download | 80.0 MB, Apple silicon only | 14.7 MB, Apple silicon and Intel |
+| Mac app for one processor type (3.0.0) | 189 MB, 416 files | 16 MB, 5 files |
 
 The other version 3 downloads:
 
 | Download | Size |
 |---|---|
-| Windows installer | 8.9 MB |
-| Linux `.deb` | 11.0 MB |
-| Android, all processor types | 19.8 MB |
+| Windows installer | 9.3 MB |
+| Linux `.deb` | 11.4 MB |
+| Android, all processor types | 22.0 MB |
 | Web app, compressed, on the first visit | 4.1 MB |
 
 ## Memory and start
