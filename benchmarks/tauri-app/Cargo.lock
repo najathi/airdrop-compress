@@ -987,7 +987,7 @@ dependencies = [
 
 [[package]]
 name = "dropfold-core"
-version = "3.1.0"
+version = "3.1.1"
 dependencies = [
  "fast_image_resize",
  "heifer",
@@ -1007,7 +1007,7 @@ dependencies = [
 
 [[package]]
 name = "dropfold-engine"
-version = "3.1.0"
+version = "3.1.1"
 dependencies = [
  "dropfold-core",
  "dropfold-sync",
@@ -1026,7 +1026,7 @@ dependencies = [
 
 [[package]]
 name = "dropfold-sync"
-version = "3.1.0"
+version = "3.1.1"
 dependencies = [
  "dropfold-core",
  "getrandom 0.4.4",

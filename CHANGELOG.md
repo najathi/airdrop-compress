@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased
+## 3.1.1 - 2026-12-28
+
+**Install this version by hand if you have 3.0.0 or 3.1.0.** They don't notice updates any more, because the project has a new address.
 
 ### Changed
-- The project moved to https://github.com/najathi/dropfold and its website to https://najathi.github.io/dropfold/. Versions 3.0.0 and 3.1.0 don't notice updates from the new address, so install the next version by hand.
+- The project moved to https://github.com/najathi/dropfold, and its website and web app to https://najathi.github.io/dropfold/.
+
+### Fixed
+- The update check keeps working if the project's address changes again.
 
 ## 3.1.0 - 2026-12-28
 

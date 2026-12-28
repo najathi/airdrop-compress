@@ -12,6 +12,10 @@ pub struct Update {
     pub page: String,
 }
 
+/// Pages of this GitHub account. Not the project's own address: versions 3.0.0 and 3.1.0 checked
+/// that, and stopped noticing updates when the project was renamed.
+const OWNER: &str = "https://github.com/najathi/";
+
 /// `v3.1.0-beta.2` becomes `([3, 1, 0], false)`; a finished release sorts after its previews.
 fn parse(version: &str) -> Option<([u64; 3], bool)> {
     let version = version.trim().trim_start_matches('v');
@@ -24,8 +28,8 @@ fn parse(version: &str) -> Option<([u64; 3], bool)> {
 fn newer(release: &Value) -> Option<Update> {
     let version = release["tag_name"].as_str()?;
     let page = release["html_url"].as_str()?;
-    // Only ever send the user to this project's own pages.
-    if !page.starts_with(&format!("{REPOSITORY}/")) || parse(version)? <= parse(VERSION)? {
+    // Only ever send the user to pages of this account.
+    if !page.starts_with(OWNER) || parse(version)? <= parse(VERSION)? {
         return None;
     }
     Some(Update { version: version.trim_start_matches('v').to_owned(), page: page.to_owned() })
@@ -60,11 +64,13 @@ mod tests {
     }
 
     #[test]
-    fn only_newer_releases_of_this_project_count() {
+    fn only_newer_releases_of_this_account_count() {
         let release = |tag: &str, page: &str| newer(&json!({"tag_name": tag, "html_url": page}));
         let page = format!("{REPOSITORY}/releases/tag/v99.0.0");
         assert_eq!(release("v99.0.0", &page).unwrap().version, "99.0.0");
+        assert!(release("v99.0.0", "https://github.com/najathi/renamed/releases/tag/v99.0.0").is_some());
         assert_eq!(release("v2.1.1", &page), None);
+        assert_eq!(release("v99.0.0", "https://github.com/najathi-fake/dropfold/releases"), None);
         assert_eq!(release("v99.0.0", "https://example.com/releases"), None);
     }
 }

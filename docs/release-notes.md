@@ -1,11 +1,11 @@
-Your devices now work together.
+**Install this version by hand if you have 3.0.0 or 3.1.0.** Those versions don't notice updates any more, because the project has a new address. From 3.1.1 on, the update check works again.
 
-- **Add your other computers and Android phones** under **Devices**. What one converts appears on the others, and the image and document settings stay the same.
-- Files go directly from device to device on your own network, encrypted. There is no server and no account, and nothing listens on the network until you add a device.
-- To pair two devices, open **Devices → Add a device** on both, and check that they show the same six digits.
-- Sizes now count 1 KB as 1000 bytes everywhere, as macOS and phones do.
+- The project moved to https://github.com/najathi/dropfold, and its website and web app to https://najathi.github.io/dropfold/.
+- The update check keeps working if the address changes again.
 
-**Android:** the app now has network permissions, which it uses only for devices you add.
+Your settings, history and devices stay as they are.
+
+**New in 3.1:** your devices work together. Add your other computers and Android phones under **Devices**, and what one converts appears on the others.
 
 **Good to know**
 
