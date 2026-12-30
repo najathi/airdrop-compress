@@ -1,6 +1,7 @@
 """Benchmarks the three builds from the outside, under the same conditions.
 
     python3 run.py start  [runs]     window and content times, apps interleaved
+    python3 run.py reopen [sessions] the same for opening the window from the tray again, and memory after closing it
     python3 run.py idle   [seconds]  memory and processor time, tray only and with the window open
     python3 run.py convert [runs]    time and peak memory for one file, command line, Python and Rust engines
     python3 run.py shots             a picture of each window, to check that they show the same
@@ -20,6 +21,7 @@ BUILDS = {
     "tauri": (APPS / "app-tauri/Dropfold Tauri.app", "dropfold-tauri"),
 }
 MAX_BUSY = 25  # percent
+PAUSE = 90  # seconds between closing a window and opening it again
 
 
 def output(*command):
@@ -96,6 +98,81 @@ def start(runs):
             if number:
                 results[build].append(result)
             time.sleep(0.5)
+    return results
+
+
+def reopen(sessions):
+    """Every session starts all apps in the tray, side by side. Then each opens its window for the first time,
+    twice again a second after closing, and once more after a pause, when macOS has ended unused helpers.
+    Tauri runs twice: as built, and hiding its window instead of closing it."""
+    builds = {**{b: (executable(b), []) for b in BUILDS}, "tauri-hide": (executable("tauri"), ["--hide-on-close"])}
+    results = {b: {"first": [], "soon": [], "after_pause": [], "never_opened": [], "closed": []} for b in builds}
+    discarded = []
+
+    def probe(*arguments):
+        done = subprocess.run([HERE / "probe", *map(str, arguments)], capture_output=True, text=True)
+        if done.returncode:
+            raise RuntimeError(f"probe {arguments}: {done.stdout} {done.stderr}")
+        return done.stdout
+
+    def memory(pid):
+        group = [(footprint(p), n) for p, n in family(pid)]
+        return {"bytes": sum(b or 0 for b, _ in group), "unreadable": sum(b is None for b, _ in group), "processes": [n for _, n in group]}
+
+    def measure(session):
+        found = {b: {kind: [] for kind in results[b]} for b in builds}
+        turn = session % len(builds)
+        order = list(builds)[turn:] + list(builds)[:turn]
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
+            running = {}
+            try:
+                for build in order:
+                    program, arguments = builds[build]
+                    running[build] = int(subprocess.run([HERE / "probe", "spawn", program, *arguments, "--background"], env=profile(Path(root) / build),
+                                                        capture_output=True, text=True, check=True).stdout)
+                time.sleep(10)
+                idle = {b: memory(p) for b, p in running.items()}
+                for kind in ("first", "soon", "soon", "after_pause"):
+                    if kind == "after_pause":
+                        # The first session only fills the system's file cache.
+                        if not session:
+                            break
+                        time.sleep(PAUSE)
+                        for build, pid in running.items():
+                            found[build]["never_opened"].append(idle[build])
+                            found[build]["closed"].append(memory(pid))
+                    for build in order:
+                        result = json.loads(probe("reopen", 15, running[build]))
+                        del result["pid"]
+                        if session:
+                            found[build][kind].append(result)
+                        time.sleep(1)
+                        probe("close", running[build])
+                        time.sleep(1)
+            finally:
+                for pid in running.values():
+                    stop(pid)
+        return found
+
+    session = 0
+    while session <= sessions:
+        try:
+            found = measure(session)
+        except RuntimeError as problem:
+            # macOS sometimes refuses to picture a window. Such a session is repeated as a whole.
+            discarded.append(str(problem)[:300])
+            print("discarded:", discarded[-1], file=sys.stderr, flush=True)
+            if len(discarded) > 4:
+                raise
+            time.sleep(10)
+            continue
+        for build in builds:
+            for kind, values in found[build].items():
+                results[build][kind] += values
+        print("session", session, "of", sessions, "done", file=sys.stderr, flush=True)
+        session += 1
+    for build in builds:
+        results[build]["discarded_sessions"] = len(discarded)
     return results
 
 
@@ -184,9 +261,9 @@ if __name__ == "__main__":
     kind = sys.argv[1]
     if kind == "shots":
         sys.exit(shots())
-    number = int(sys.argv[2]) if len(sys.argv) > 2 else {"start": 7, "idle": 10, "convert": 4}.get(kind)
+    number = int(sys.argv[2]) if len(sys.argv) > 2 else {"start": 7, "reopen": 5, "idle": 10, "convert": 4}.get(kind)
     before = quiet() if kind != "sizes" else busy()
-    results = {"start": start, "idle": idle, "convert": convert}[kind](number) if number else sizes()
+    results = {"start": start, "reopen": reopen, "idle": idle, "convert": convert}[kind](number) if number else sizes()
     record = {"when": time.strftime("%Y-%m-%d %H:%M"), "busy_percent_before": round(before), "busy_percent_after": round(busy()),
               "macos": output("sw_vers", "-productVersion").strip(), "chip": output("sysctl", "-n", "machdep.cpu.brand_string").strip(),
               "power": output("pmset", "-g", "batt").splitlines()[0], "results": results}
@@ -197,6 +274,15 @@ if __name__ == "__main__":
             for key in ("window_ms", "content_ms"):
                 values = [r[key] for r in runs if r[key] is not None]
                 print(build, key, f"n={len(values)}", f"median={statistics.median(values):.0f} min={min(values):.0f} max={max(values):.0f}" if values else "none")
+    elif kind == "reopen":
+        for build, result in results.items():
+            for when in ("first", "soon", "after_pause"):
+                for key in ("window_ms", "content_ms"):
+                    values = [r[key] for r in result[when] if r[key] is not None]
+                    print(build, when, key, f"n={len(values)}", f"median={statistics.median(values):.0f} min={min(values):.0f} max={max(values):.0f}" if values else "none")
+            for when in ("never_opened", "closed"):
+                values = [m["bytes"] / 1e6 for m in result[when]]
+                print(build, when, f"median={statistics.median(values):.1f} min={min(values):.1f} max={max(values):.1f} MB", "unreadable:", sum(m["unreadable"] for m in result[when]), result[when][-1]["processes"])
     elif kind == "convert":
         for key, runs in results.items():
             seconds = [r["seconds"] for r in runs]

@@ -2,6 +2,8 @@
 //   probe access                      is this terminal allowed to capture windows?
 //   probe start <seconds> <exe> …     starts the app; prints when its window and its content appear
 //   probe spawn <exe> …              starts the app and prints its process id
+//   probe close <pid>                 clicks the close button of the app's window
+//   probe reopen <seconds> <pid>      sends what a click on the Dock icon sends; prints as "start" does
 //   probe shot <pid> <file.png>      saves a picture of the app's window, and of nothing else
 //   probe film <pid> <seconds> <file.mov>   records the app's window, and nothing else
 //   probe family <pid>                the app's processes, with the web view helpers it is responsible for
@@ -69,9 +71,34 @@ func colours(_ image: CGImage) -> Int {
     return Set(pixels[(w * 16)...].map { $0 & 0x00F0F0F0 }).count
 }
 
-func measure(_ limit: Double, _ command: [String]) async throws {
+/// Clicks the close button, as a person would. Needs permission for accessibility.
+func closeWindow(_ pid: pid_t) {
+    func value(_ element: AXUIElement, _ key: String) -> CFTypeRef? {
+        var found: CFTypeRef?
+        return AXUIElementCopyAttributeValue(element, key as CFString, &found) == .success ? found : nil
+    }
+    guard let shown = (value(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement])?.first,
+          let button = value(shown, kAXCloseButtonAttribute),
+          AXUIElementPerformAction(button as! AXUIElement, kAXPressAction as CFString) == .success
+    else { print("can't close the window"); exit(1) }
     let start = now()
-    let pid = spawn(command)
+    while window(pid) != nil {
+        if now() - start > 5000 { print("the window stays open"); exit(1) }
+        usleep(5000)
+    }
+}
+
+/// Addressed to one process, so another copy of the app is left alone.
+func reopen(_ pid: pid_t) throws {
+    let event = NSAppleEventDescriptor(eventClass: AEEventClass(kCoreEventClass), eventID: AEEventID(kAEReopenApplication),
+                                       targetDescriptor: NSAppleEventDescriptor(processIdentifier: pid),
+                                       returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
+    _ = try event.sendEvent(options: .noReply, timeout: 5)
+}
+
+func measure(_ limit: Double, _ open: () throws -> pid_t) async throws {
+    let start = now()
+    let pid = try open()
     var shown: Double?, drawn: Double?, id: CGWindowID?
     while now() - start < limit * 1000, id == nil {
         id = window(pid)
@@ -134,7 +161,12 @@ _ = NSApplication.shared
 let arguments = CommandLine.arguments
 switch arguments.dropFirst().first {
 case "access": print(CGPreflightScreenCaptureAccess())
-case "start": try await measure(Double(arguments[2])!, Array(arguments.dropFirst(3)))
+case "start": try await measure(Double(arguments[2])!) { spawn(Array(arguments.dropFirst(3))) }
+case "close": closeWindow(pid_t(arguments[2])!)
+case "reopen":
+    let pid = pid_t(arguments[3])!
+    guard window(pid) == nil else { print("the window is already open"); exit(1) }
+    try await measure(Double(arguments[2])!) { try reopen(pid); return pid }
 case "spawn": print(spawn(Array(arguments.dropFirst(2))))
 case "shot": try await shot(pid_t(arguments[2])!, arguments[3])
 case "film": try await film(pid_t(arguments[2])!, Double(arguments[3])!, arguments[4])

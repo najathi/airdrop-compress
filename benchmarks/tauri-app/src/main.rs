@@ -8,7 +8,7 @@ use dropfold_engine::engine::{Engine, State};
 use dropfold_engine::{cli, paths::Paths};
 use serde_json::{Value, json};
 use tauri::tray::{MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 type Shared<'a> = tauri::State<'a, Arc<Engine>>;
 
@@ -37,12 +37,13 @@ fn set_paused(engine: Shared, paused: bool) -> Result<(), String> {
 }
 
 fn open_window(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
     if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
         let _ = window.set_focus();
         return;
     }
-    #[cfg(target_os = "macos")]
-    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("Dropfold Tauri")
         .inner_size(760., 640.)
@@ -59,6 +60,8 @@ fn main() -> ExitCode {
         return code;
     }
     let background = std::env::args().any(|a| a == "--background");
+    // For the reopening test: hide a closed window with its web view, instead of removing both.
+    let hide = std::env::args().any(|a| a == "--hide-on-close");
     let paths = Paths::standard();
     if let Err(e) = cli::log_to_file(&paths) {
         eprintln!("Couldn't open the log: {e}");
@@ -92,7 +95,18 @@ fn main() -> ExitCode {
         .build(tauri::generate_context!());
     match app {
         Ok(app) => {
-            app.run(|app, event| match event {
+            app.run(move |app, event| match event {
+                RunEvent::WindowEvent { label, event: WindowEvent::CloseRequested { api, .. }, .. } if hide => {
+                    api.prevent_close();
+                    if let Some(window) = app.get_webview_window(&label) {
+                        let _ = window.hide();
+                    }
+                    #[cfg(target_os = "macos")]
+                    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                }
+                // The same signal the other two apps open their window for.
+                #[cfg(target_os = "macos")]
+                RunEvent::Reopen { .. } => open_window(app),
                 // Closing the window leaves the tray icon, as in Dropfold.
                 RunEvent::ExitRequested { api, code: None, .. } => {
                     #[cfg(target_os = "macos")]

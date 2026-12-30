@@ -26,6 +26,22 @@ The other version 3 downloads:
 | Window open (3.1.0) | 150 MB | 64 MB |
 | Starting the command line (3.0.0) | 0.17 s | under 0.01 s |
 
+## Opening the window again
+
+Measured with version 3.1.0. The time runs until the window shows its content.
+
+| | 2.1.1 | 3 |
+|---|---|---|
+| 1 second after closing it | 130 ms | 177 ms |
+| 90 seconds after closing it | 162 ms | 228 ms |
+| Memory, 90 seconds after closing it | 165 MB | 53 MB |
+
+Version 2.1.1 is faster here because it only hides its window. Version 3 closes it and builds a new one, which uses less memory. The 22 MB above hold until the window is opened for the first time.
+
+[The benchmarks](https://github.com/najathi/dropfold/tree/main/benchmarks) compare both with the same app in Tauri, and hold the test code and raw results.
+
+## Notes on memory
+
 An earlier version of this page gave 85 MB and 13 MB for idle memory. That counted only the main process. Version 2.1.1 shows its window in a web view, which macOS runs in separate processes, and they are now included.
 
 Version 3.0.0 used 0.01 seconds of processor time in 20 idle seconds.
@@ -49,6 +65,7 @@ Images became WebP at quality 80. The memory is the peak of the largest process.
 - One Mac with Apple silicon, both apps in their packaged release form, in turn, three runs each, except for idle memory. The tables show the middle value.
 - Time and peak memory: `/usr/bin/time -l <app> scan`, with one file in an empty folder and a new profile.
 - Idle memory: the *physical footprint* that macOS reports (`footprint`), added up for the app and every helper process that macOS holds it responsible for. Activity Monitor lists those processes separately. Measured once on 28 December 2026, 22 seconds after both apps started, each with a new profile and 100 entries in its activity list.
+- Opening the window again: 5 rounds on 30 December 2026, on battery power, on an Apple M1 Pro. Single times varied: 127 to 379 ms for 2.1.1 and 140 to 332 ms for version 3 after 90 seconds.
 
 To repeat it with your own files:
 
