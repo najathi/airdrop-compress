@@ -2699,9 +2699,9 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "heifer"
-version = "1.11.0"
+version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c11ad4cfb73732c8b300b0bbca7c71d8183237c0f498d48f465532a53adc578"
+checksum = "245b3988994964e620e7fad76db4c62babb4d0fcab56228e2860f958157219db"
 dependencies = [
  "heifer-av1-dec",
  "heifer-av1-enc",
@@ -2713,15 +2713,15 @@ dependencies = [
 
 [[package]]
 name = "heifer-av1-dec"
-version = "1.10.0"
+version = "1.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e6f19059bdd48324c63106267ed821d236c7c7d0414b852a7095d31978336760"
+checksum = "9a49bd81d688dbe52a1bdf6d9782c8d6acac058b46fbefb1dbf71fecb7603732"
 
 [[package]]
 name = "heifer-av1-enc"
-version = "1.11.0"
+version = "1.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e16ca1fc7e9defea857e527fb9ff4a1d0322e3a9dc361ffba9eb356b1b852d6"
+checksum = "f4a5cdb7728e5ccbee42140c75d2e3bd54dc830ff55a90986cd3a2d98561603d"
 dependencies = [
  "heifer-av1-dec",
 ]
@@ -2734,15 +2734,15 @@ checksum = "69f566f7f2ffc36fd7b038bcef0eccbec2a1175aad786059c39c25ef67244bba"
 
 [[package]]
 name = "heifer-hevc-dec"
-version = "1.11.0"
+version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a3f823dbd272ca03a2d33a0bc154adfb2e9330b273bf6ac1fea281f7c247c85"
+checksum = "d6448f7c2cd2a7753c34ad2607877676e6271ec4a9fc20ef05ffed6ac95701ca"
 
 [[package]]
 name = "heifer-hevc-enc"
-version = "1.11.0"
+version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1df2b0d197066a518ad3ec9dd0d8c038c249752db793b9b715ef641d0b0c7c62"
+checksum = "b9565c55c02c0373feeb827d0af037148882d4e8933b2c60d0cbdb4a691dd77b"
 dependencies = [
  "heifer-hevc-dec",
 ]
@@ -5875,22 +5875,23 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.24"
+version = "2.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
+checksum = "ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6"
 dependencies = [
  "thiserror-impl",
 ]
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.24"
+version = "2.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
+checksum = "8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f"
 dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+ "unicode-ident",
 ]
 
 [[package]]
